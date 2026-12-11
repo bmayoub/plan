@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي الثروة وأهداف التداول (الجزائر)</title>
+
+    <!-- الخطوط -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- المكتبات -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* تخصيص شريط التمرير (Range Slider) */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #34d399;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 18px;
+            width: 18px;
+            border: none;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        /* تخصيص شريط التمرير للجدول والصفحة */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- الشريط العلوي والترويسة -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 shrink-0 mt-1 sm:mt-0">
+                        <i data-lucide="trending-up" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                            محاكي الثروة وأهداف التداول (الجزائر)
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                            خطط بذكاء لتحويل أرباح حسابات التمويل إلى أصول حقيقية (منزل أو سيارة) مع التوسع حتى 2 مليون دولار وهامش أمان مالي.
+                        </p>
+                    </div>
+                </div>
+                <button onclick="resetDefaults()" class="self-start md:self-auto inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    إعادة الضبط
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ==================== القسم 1: اختيار الهدف المالي ==================== -->
+        <section class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="target" class="w-5 h-5 text-emerald-400"></i>
+                    <h2 class="text-base sm:text-lg font-bold text-white">1. اختر الهدف المالي المستهدف (السعر + هامش الأمان)</h2>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+                    <span class="text-xs text-slate-400 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700/50">
+                        القاعدة: لا تشتري الأصل إلا بوجود سيولة أمان إضافية
+                    </span>
+                    <button type="button" id="togglePriceEditorBtn" onclick="togglePriceEditor()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        تعديل أسعار السيارات والمنازل
+                    </button>
+                </div>
+            </div>
+
+            <!-- لوحة تعديل أسعار المنازل والسيارات (قابلة للفتح والإغلاق) -->
+            <div id="priceEditorPanel" class="hidden mb-4 p-4 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                            <i data-lucide="edit-3" class="w-4 h-4 text-emerald-400"></i>
+                            تعديل أسعار المنازل والسيارات (بالمليون سنتيم)
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">
+                            أي تعديل يُحدّث البطاقات والمنحنى ومعالم الشراء والجدول فوراً ويُحفظ تلقائياً في متصفحك.
+                        </p>
+                    </div>
+                    <button type="button" onclick="resetPricesOnly()"
+                        class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        استعادة الأسعار الافتراضية
+                    </button>
+                </div>
+                <div id="priceEditorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- يتم توليد حقول التعديل عبر JavaScript -->
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="presetsContainer">
+                <!-- منزل عادي -->
+                <button onclick="selectPreset('house_normal')" id="btn-house_normal"
+                    class="preset-btn text-right p-3.5 rounded-xl border transition-all duration-200 flex flex-col justify-between bg-emerald-500/10 border-emerald-500 ring-1 ring-emerald-500/40">
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                            <i data-lucide="home" class="w-4 h-4 text-emerald-400"></i> منزل عادي
+                        </span>
+                        <span id="card-safety-house_normal" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">أمان: 300 مليون</span>
+                    </div>
+                    <div class="text-xs text-slate-300">سعر العقار: <span id="card-price-house_normal" class="font-bold text-white">650 مليون</span></div>
+                    <div class="text-xs text-emerald-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-house_normal">950 مليون</span></div>
+                </button>
+
+                <!-- منزل جيد -->
+                <button onclick="selectPreset('house_good')" id="btn-house_good"
+                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                            <i data-lucide="building-2" class="w-4 h-4 text-blue-400"></i> منزل جيد
+                        </span>
+                        <span id="card-safety-house_good" class="text-[11px] text-slate-400">أمان: 500 مليون</span>
+                    </div>
+                    <div class="text-xs text-slate-300">سعر العقار: <span id="card-price-house_good" class="font-bold text-white">1.2 مليار</span></div>
+                    <div class="text-xs text-blue-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-house_good">1.7 مليار</span></div>
+                </button>
+
+                <!-- منزل فاخر -->
+                <button onclick="selectPreset('house_luxury')" id="btn-house_luxury"
+                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                            <i data-lucide="castle" class="w-4 h-4 text-purple-400"></i> منزل فاخر
+                        </span>
+                        <span id="card-safety-house_luxury" class="text-[11px] text-slate-400">أمان: 2 مليار</span>
+                    </div>
+                    <div class="text-xs text-slate-300">سعر العقار: <span id="card-price-house_luxury" class="font-bold text-white">5 مليار</span></div>
+                    <div class="text-xs text-purple-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-house_luxury">7 مليار</span></div>
+                </button>
+
+                <!-- سيارة عادية -->
+                <button onclick="selectPreset('car_normal')" id="btn-car_normal"
+                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                            <i data-lucide="car" class="w-4 h-4 text-amber-400"></i> سيارة عادية
+                        </span>
+                        <span id="card-safety-car_normal" class="text-[11px] text-slate-400">أمان: 800 مليون</span>
+                    </div>
+                    <div class="text-xs text-slate-300">سعر السيارة: <span id="card-price-car_normal" class="font-bold text-white">200 مليون</span></div>
+                    <div class="text-xs text-amber-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-car_normal">1 مليار</span></div>
+                </button>
+
+                <!-- سيارة جيدة -->
+                <button onclick="selectPreset('car_good')" id="btn-car_good"
+                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                            <i data-lucide="car-front" class="w-4 h-4 text-orange-400"></i> سيارة جيدة
+                        </span>
+                        <span id="card-safety-car_good" class="text-[11px] text-slate-400">أمان: 1.2 مليار</span>
+                    </div>
+                    <div class="text-xs text-slate-300">سعر السيارة: <span id="card-price-car_good" class="font-bold text-white">300 مليون</span></div>
+                    <div class="text-xs text-orange-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-car_good">1.5 مليار</span></div>
+                </button>
+
+                <!-- سيارة فارهة -->
+                <button onclick="selectPreset('car_luxury')" id="btn-car_luxury"
+                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                            <i data-lucide="gauge" class="w-4 h-4 text-rose-400"></i> سيارة فارهة
+                        </span>
+                        <span id="card-safety-car_luxury" class="text-[11px] text-slate-400">أمان: 2.4 مليار</span>
+                    </div>
+                    <div class="text-xs text-slate-300">سعر السيارة: <span id="card-price-car_luxury" class="font-bold text-white">600 مليون</span></div>
+                    <div class="text-xs text-rose-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-car_luxury">3 مليار</span></div>
+                </button>
+
+                <!-- هدف مخصص -->
+                <div id="btn-custom" class="sm:col-span-2 p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 flex flex-col justify-between transition-all duration-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                            <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i> هدف مخصص (بالمليون سنتيم)
+                        </span>
+                        <span id="customTotalBadge" class="text-xs px-2.5 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold">
+                            الإجمالي: 800 مليون
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="customAssetPrice" class="block text-[11px] text-slate-400 mb-1">سعر الأصل (مليون)</label>
+                            <input type="number" dir="ltr" id="customAssetPrice" value="400" min="10" step="10" oninput="activateCustomTarget()"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white font-bold focus:border-cyan-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="customSafetyReserve" class="block text-[11px] text-slate-400 mb-1">احتياطي الأمان (مليون)</label>
+                            <input type="number" dir="ltr" id="customSafetyReserve" value="400" min="0" step="10" oninput="activateCustomTarget()"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-400 font-bold focus:border-cyan-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== القسم 2: معايير المحاكاة + البطاقات + الرسم البياني ==================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- العمود الأيمن: معايير المحاكاة والتداول (4 أعمدة) -->
+            <aside class="lg:col-span-4 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-400"></i>
+                    <h2 class="text-base sm:text-lg font-bold text-white">2. معايير المحاكاة والتداول</h2>
+                </div>
+
+                <!-- 1. حجم حسابات التمويل -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm gap-2">
+                        <label for="accountSize" class="text-slate-300 font-medium">حجم حسابات التمويل ($)</label>
+                        <input type="number" dir="ltr" id="accountSizeInput" min="10000" max="2000000" step="50000" value="100000"
+                            oninput="syncInput('accountSize', this.value)"
+                            class="w-28 text-left bg-slate-950 border border-emerald-500/30 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:border-emerald-400 focus:outline-none">
+                    </div>
+                    <input type="range" id="accountSize" min="100000" max="2000000" step="50000" value="100000" oninput="syncSlider('accountSize', this.value)">
+                    <div class="grid grid-cols-5 gap-1.5 pt-1">
+                        <button type="button" onclick="setAccountPreset(100000)" class="acc-preset-btn text-[11px] font-bold py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition" data-val="100000">100k$</button>
+                        <button type="button" onclick="setAccountPreset(200000)" class="acc-preset-btn text-[11px] font-bold py-1 rounded-md bg-slate-850 text-slate-400 border border-slate-700/70 hover:text-white transition" data-val="200000">200k$</button>
+                        <button type="button" onclick="setAccountPreset(500000)" class="acc-preset-btn text-[11px] font-bold py-1 rounded-md bg-slate-850 text-slate-400 border border-slate-700/70 hover:text-white transition" data-val="500000">500k$</button>
+                        <button type="button" onclick="setAccountPreset(1000000)" class="acc-preset-btn text-[11px] font-bold py-1 rounded-md bg-slate-850 text-slate-400 border border-slate-700/70 hover:text-white transition" data-val="1000000">1M$</button>
+                        <button type="button" onclick="setAccountPreset(2000000)" class="acc-preset-btn text-[11px] font-bold py-1 rounded-md bg-slate-850 text-slate-400 border border-slate-700/70 hover:text-white transition" data-val="2000000">2M$</button>
+                    </div>
+                </div>
+
+                <!-- 2. نسبة حصتك الصافية من الأرباح -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm gap-2">
+                        <label for="profitSplit" class="text-slate-300 font-medium">نسبة حصتك الصافية (%)</label>
+                        <input type="number" dir="ltr" id="profitSplitInput" min="10" max="90" step="0.2" value="26.4"
+                            oninput="syncInput('profitSplit', this.value)"
+                            class="w-20 text-left bg-slate-950 border border-blue-500/30 rounded-lg px-2 py-1 text-xs font-bold text-blue-400 focus:border-blue-400 focus:outline-none">
+                    </div>
+                    <input type="range" id="profitSplit" min="10" max="90" step="0.2" value="26.4" oninput="syncSlider('profitSplit', this.value)">
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                        <span>10%</span>
+                        <span>26.4% (الافتراضي)</span>
+                        <span>90%</span>
+                    </div>
+                </div>
+
+                <!-- 3. متوسط نسبة الربح الشهري -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm gap-2">
+                        <label for="monthlyReturn" class="text-slate-300 font-medium">متوسط الربح الشهري (%)</label>
+                        <input type="number" dir="ltr" id="monthlyReturnInput" min="1" max="15" step="0.5" value="5"
+                            oninput="syncInput('monthlyReturn', this.value)"
+                            class="w-20 text-left bg-slate-950 border border-emerald-500/30 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:border-emerald-400 focus:outline-none">
+                    </div>
+                    <input type="range" id="monthlyReturn" min="1" max="15" step="0.5" value="5" oninput="syncSlider('monthlyReturn', this.value)">
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                        <span>1% (متحفظ)</span>
+                        <span>5% (متوسط)</span>
+                        <span>15% (قوي)</span>
+                    </div>
+                </div>
+
+                <!-- 4. المصروف الشهري المسحوب -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm gap-2">
+                        <label for="monthlyExpense" class="text-slate-300 font-medium">المصروف الشهري ($)</label>
+                        <div class="flex items-center gap-2">
+                            <span id="monthlyExpenseDzd" class="text-[11px] text-slate-400">(14 مليون)</span>
+                            <input type="number" dir="ltr" id="monthlyExpenseInput" min="0" max="2500" step="50" value="600"
+                                oninput="syncInput('monthlyExpense', this.value)"
+                                class="w-20 text-left bg-slate-950 border border-rose-500/30 rounded-lg px-2 py-1 text-xs font-bold text-rose-400 focus:border-rose-400 focus:outline-none">
+                        </div>
+                    </div>
+                    <input type="range" id="monthlyExpense" min="0" max="2500" step="50" value="600" oninput="syncSlider('monthlyExpense', this.value)">
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                        <span>0$</span>
+                        <span>1,250$</span>
+                        <span>2,500$</span>
+                    </div>
+                </div>
+
+                <!-- 5. سعر صرف الدولار في السوق الموازي -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm gap-2">
+                        <label for="exchangeRate" class="text-slate-300 font-medium">سعر الصرف (لكل 100$)</label>
+                        <input type="number" dir="ltr" id="exchangeRateInput" min="1.8" max="3.2" step="0.05" value="2.4"
+                            oninput="syncInput('exchangeRate', this.value)"
+                            class="w-20 text-left bg-slate-950 border border-amber-500/30 rounded-lg px-2 py-1 text-xs font-bold text-amber-400 focus:border-amber-400 focus:outline-none">
+                    </div>
+                    <input type="range" id="exchangeRate" min="1.8" max="3.2" step="0.05" value="2.4" oninput="syncSlider('exchangeRate', this.value)">
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                        <span>1.80 مليون</span>
+                        <span>2.40 مليون</span>
+                        <span>3.20 مليون</span>
+                    </div>
+                </div>
+
+                <!-- 6. مدخرات البداية -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm gap-2">
+                        <label for="initialSavings" class="text-slate-300 font-medium">مدخرات البداية (مليون)</label>
+                        <input type="number" dir="ltr" id="initialSavingsInput" min="0" max="2000" step="50" value="0"
+                            oninput="syncInput('initialSavings', this.value)"
+                            class="w-20 text-left bg-slate-950 border border-purple-500/30 rounded-lg px-2 py-1 text-xs font-bold text-purple-400 focus:border-purple-400 focus:outline-none">
+                    </div>
+                    <input type="range" id="initialSavings" min="0" max="2000" step="50" value="0" oninput="syncSlider('initialSavings', this.value)">
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                        <span>0 مليون</span>
+                        <span>1 مليار</span>
+                        <span>2 مليار</span>
+                    </div>
+                </div>
+
+                <!-- 7. أفق المحاكاة الزمني -->
+                <div class="space-y-2 pt-2 border-t border-slate-800">
+                    <div class="flex justify-between items-center text-sm gap-2">
+                        <label for="horizonMonths" class="text-slate-300 font-medium">أفق المحاكاة الزمني (شهر)</label>
+                        <input type="number" dir="ltr" id="horizonMonthsInput" min="6" max="120" step="1" value="60"
+                            oninput="syncInput('horizonMonths', this.value)"
+                            class="w-20 text-left bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:border-emerald-400 focus:outline-none">
+                    </div>
+                    <input type="range" id="horizonMonths" min="6" max="120" step="1" value="60" oninput="syncSlider('horizonMonths', this.value)">
+                    <div class="flex justify-between text-[11px] text-slate-500">
+                        <span>6 أشهر</span>
+                        <span>60 شهراً</span>
+                        <span>120 شهراً</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- العمود الأيسر: البطاقات الملخصة + الرسم البياني (8 أعمدة) -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- البطاقات الملخصة الديناميكية (KPI Cards) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- بطاقة 1: صافي الادخار الشهري -->
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400">صافي الادخار الشهري (بعد المصاريف)</span>
+                            <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+                                <i data-lucide="wallet" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span id="kpiNetSavingsSelectedDzd" class="text-2xl font-extrabold text-white">17 مليون</span>
+                            <span class="text-xs text-slate-400">/ شهر</span>
+                        </div>
+                        <div id="kpiNetSavingsSelectedUsd" class="text-xs font-semibold text-emerald-400 mt-1">
+                            يعادل 720 $ شهرياً (حجم 100,000 $)
+                        </div>
+                    </div>
+
+                    <!-- بطاقة 2: المدة المتوقعة للوصول للهدف -->
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400">المدة المتوقعة للوصول للهدف</span>
+                            <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
+                                <i data-lucide="clock" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-2 flex-wrap">
+                            <span id="kpiTimeSelectedMonths" class="text-2xl font-extrabold text-emerald-400">55 شهراً</span>
+                            <span id="kpiTimeSelectedYears" class="text-xs text-slate-400">(4 سنوات و 7 أشهر)</span>
+                        </div>
+                        <div id="kpiTimeCompareNote" class="text-xs text-slate-400 mt-1">
+                            لجمع 950 مليون (منزل عادي)
+                        </div>
+                    </div>
+
+                    <!-- بطاقة 3: إجمالي المبلغ المطلوب للهدف -->
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400">إجمالي المبلغ المطلوب للهدف</span>
+                            <span class="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span id="kpiTotalTargetDzd" class="text-2xl font-extrabold text-white">950 مليون</span>
+                            <span id="kpiTotalTargetUsd" class="text-xs font-bold text-blue-400">(39,583 $)</span>
+                        </div>
+                        <div id="kpiTargetBreakdown" class="text-xs text-slate-400 mt-1">
+                            650 مليون سعر الأصل + 300 مليون احتياطي أمان
+                        </div>
+                    </div>
+
+                    <!-- بطاقة 4: صافي العائد عند أقصى توسع (2 مليون دولار) -->
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400">صافي العائد عند أقصى توسع (2 مليون$)</span>
+                            <span class="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
+                                <i data-lucide="zap" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-2">
+                            <span id="kpiMaxScaleDzd" class="text-2xl font-extrabold text-purple-400">619 مليون</span>
+                            <span class="text-xs text-slate-400">/ شهر</span>
+                        </div>
+                        <div id="kpiMaxScaleUsd" class="text-xs font-semibold text-slate-300 mt-1">
+                            25,800 $ شهرياً — يحقق الهدف خلال شهرين!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الرسم البياني التفاعلي -->
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                                <i data-lucide="line-chart" class="w-5 h-5 text-emerald-400"></i>
+                                مسار تراكم المدخرات نحو الهدف
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5" id="chartSubtitle">
+                                الهدف الحالي: 950 مليون سنتيم (منزل عادي)
+                            </p>
+                        </div>
+
+                        <!-- التبديل بين الوضعين + العملة + إظهار المعالم -->
+                        <div class="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
+                            <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                                <button id="modeBtnSequential" onclick="setSimulationMode(true)"
+                                    class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 transition">
+                                    شراء متتابع (بخصم)
+                                </button>
+                                <button id="modeBtnSingle" onclick="setSimulationMode(false)"
+                                    class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">
+                                    هدف واحد
+                                </button>
+                            </div>
+                            <button id="toggleMilestonesBtn" onclick="toggleMilestones()"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                المعالم
+                            </button>
+                            <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                                <button id="currencyBtnDzd" onclick="setDisplayCurrency('DZD')"
+                                    class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 transition">
+                                    سنتيم
+                                </button>
+                                <button id="currencyBtnUsd" onclick="setDisplayCurrency('USD')"
+                                    class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">
+                                    دولار ($)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- لوحة خطة الشراء المتتابع (تظهر في وضع الشراء المتتابع) -->
+                    <div id="sequentialPlanPanel" class="mb-4 p-3.5 rounded-xl bg-slate-950/75 border border-emerald-500/25 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                                <i data-lucide="list-ordered" class="w-4 h-4"></i>
+                                ترتيب خطة الشراء (يُطرح سعر كل أصل من الرصيد عند شرائه مع بقاء هامش الأمان):
+                            </span>
+                            <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-300 cursor-pointer select-none">
+                                <input type="checkbox" id="tradeInCheckbox" onchange="toggleTradeIn(this.checked)"
+                                    class="rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500">
+                                <span>بيع السيارة/المنزل القديم عند الترقية (خصم الفارق فقط)</span>
+                            </label>
+                        </div>
+
+                        <!-- سلسلة الأصول المختارة بالترتيب -->
+                        <div id="sequentialQueueList" class="flex flex-wrap items-center gap-2">
+                            <!-- يتم توليد العناصر عبر JavaScript -->
+                        </div>
+
+                        <!-- إضافة أصول غير موجودة في الخطة -->
+                        <div id="sequentialAddBar" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/80">
+                            <!-- يتم توليد أزرار الإضافة عبر JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-[360px] sm:h-[410px]">
+                        <canvas id="wealthChart"></canvas>
+                    </div>
+
+                    <!-- شريط ملخص أشهر شراء الأصول -->
+                    <div class="mt-4 pt-3 border-t border-slate-800/80">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="milestonesStripTitle" class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                <i data-lucide="flag" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                ملخص مواعيد الشراء والرصيد المتبقي بعد كل عملية:
+                            </span>
+                        </div>
+                        <div id="chartMilestonesStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                            <!-- يتم توليد البطاقات عبر JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                            <span>يُنصح بإضافة هامش 20% للزمن تحسباً لأشهر التراجع (Drawdown) أو إعادة شراء التحديات.</span>
+                        </div>
+                        <span id="targetUsdBadge" class="font-semibold text-slate-300 bg-slate-800 px-2.5 py-1 rounded-md self-start sm:self-auto shrink-0">
+                            الهدف بالدولار: 39,583 $
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== القسم 3: الجدول التفصيلي الشهري ==================== -->
+        <section class="bg-slate-900/60 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+            <button onclick="toggleTable()" class="w-full px-5 py-4 flex items-center justify-between text-right hover:bg-slate-800/40 transition">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="table" class="w-5 h-5 text-emerald-400"></i>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-white">3. الجدول التفصيلي الشهري لتراكم الأرباح والادخار</h3>
+                        <p class="text-xs text-slate-400">يعرض تطور الرصيد شهراً بشهر ونسبة الإنجاز من الهدف المحدد</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20 shrink-0">
+                    <span id="tableToggleText">إخفاء الجدول</span>
+                    <i id="tableToggleIcon" data-lucide="chevron-up" class="w-4 h-4 transition-transform duration-200"></i>
+                </div>
+            </button>
+
+            <div id="tableWrapper" class="border-t border-slate-800 overflow-x-auto transition-all duration-300">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-950/70 text-slate-300 text-xs font-bold border-b border-slate-800">
+                            <th class="py-3.5 px-4">الشهر</th>
+                            <th class="py-3.5 px-4">الربح الإجمالي ($)</th>
+                            <th class="py-3.5 px-4" id="thNetShare">حصتك الصافية 26.4% ($)</th>
+                            <th class="py-3.5 px-4">صافي الادخار الشهري</th>
+                            <th class="py-3.5 px-4 text-emerald-400">الادخار التراكمي</th>
+                            <th class="py-3.5 px-4">نسبة الإنجاز نحو الهدف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="breakdownTableBody" class="divide-y divide-slate-800/60 text-xs sm:text-sm">
+                        <!-- يتم توليد الصفوف عبر JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 border-t border-slate-800/60 mt-8">
+        أداة تخطيط مالي لمتداولي شركات التمويل (Prop Firms) في الجزائر — الأرقام التقديرية مبنية على معطيات السوق الموازي وقواعد إدارة الثروة.
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // ==================== معالم الأصول الستة (قابلة للتعديل والحفظ) ====================
+        const STORAGE_KEY_PRICES = 'sayara_custom_asset_prices_v1';
+        const DEFAULT_MILESTONES = [
+            { id: 'house_normal', name: 'منزل عادي', emoji: '🏠', assetPriceM: 650,  safetyM: 300,  totalTargetM: 950,  color: '#10b981' },
+            { id: 'house_good',   name: 'منزل جيد', emoji: '🏡', assetPriceM: 1200, safetyM: 500,  totalTargetM: 1700, color: '#3b82f6' },
+            { id: 'house_luxury', name: 'منزل فاخر', emoji: '🏰', assetPriceM: 5000, safetyM: 2000, totalTargetM: 7000, color: '#a855f7' },
+            { id: 'car_normal',   name: 'سيارة عادية', emoji: '🚗', assetPriceM: 200,  safetyM: 800,  totalTargetM: 1000, color: '#f59e0b' },
+            { id: 'car_good',     name: 'سيارة جيدة', emoji: '🚙', assetPriceM: 300,  safetyM: 1200, totalTargetM: 1500, color: '#f97316' },
+            { id: 'car_luxury',   name: 'سيارة فارهة', emoji: '🏎️', assetPriceM: 600,  safetyM: 2400, totalTargetM: 3000, color: '#f43f5e' }
+        ];
+
+        function loadMilestones() {
+            const base = DEFAULT_MILESTONES.map(m => ({ ...m }));
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_PRICES) || 'null');
+                if (saved && typeof saved === 'object') {
+                    base.forEach(m => {
+                        if (saved[m.id]) {
+                            const p = Math.max(0, Number(saved[m.id].assetPriceM));
+                            const s = Math.max(0, Number(saved[m.id].safetyM));
+                            if (isFinite(p) && isFinite(s)) {
+                                m.assetPriceM = p;
+                                m.safetyM = s;
+                                m.totalTargetM = p + s;
+                            }
+                        }
+                    });
+                }
+            } catch (_) {}
+            return base;
+        }
+
+        function saveMilestones() {
+            try {
+                const payload = {};
+                MILESTONES.forEach(m => {
+                    payload[m.id] = { assetPriceM: m.assetPriceM, safetyM: m.safetyM };
+                });
+                localStorage.setItem(STORAGE_KEY_PRICES, JSON.stringify(payload));
+            } catch (_) {}
+        }
+
+        let MILESTONES = loadMilestones();
+
+        // ==================== حالة التطبيق ====================
+        const DEFAULT_QUEUE = ['car_normal', 'house_normal', 'car_good', 'house_good'];
+
+        const state = {
+            presetId: 'house_normal',
+            targetName: 'منزل عادي',
+            assetPriceM: 650,
+            totalTargetM: 950,
+            accountSize: 100000,
+            monthlyReturn: 5.0,
+            profitSplit: 26.4,
+            monthlyExpense: 600,
+            exchangeRate: 2.4,
+            initialSavingsM: 0,
+            horizonMonths: 60,
+            displayCurrency: 'DZD',
+            sequentialMode: true,
+            tradeInOnUpgrade: false,
+            purchaseQueue: [...DEFAULT_QUEUE],
+            showMilestones: true,
+            tableVisible: true
+        };
+
+        let chartInstance = null;
+
+        // ==================== دوال التنسيق ====================
+        function formatDzdMillions(millions) {
+            const sign = millions < 0 ? '-' : '';
+            const absVal = Math.abs(millions);
+            if (absVal >= 1000) {
+                const billions = absVal / 1000;
+                return `${sign}${Number(billions.toFixed(2))} مليار`;
+            }
+            return `${sign}${Math.round(absVal).toLocaleString('en-US')} مليون`;
+        }
+
+        function formatUsd(amount) {
+            return `${Math.round(amount).toLocaleString('en-US')} $`;
+        }
+
+        function formatMonthsToYears(months) {
+            if (!isFinite(months) || months <= 0) return 'غير ممكن بالمعطيات الحالية';
+            if (months > 240) return 'أكثر من 20 سنة';
+            const y = Math.floor(months / 12);
+            const m = months % 12;
+            const mText = m === 1 ? 'شهر' : (m <= 10 ? `${m} أشهر` : `${m} شهراً`);
+            if (y === 0) return mText;
+            if (m === 0) return y === 1 ? 'سنة واحدة' : (y === 2 ? 'سنتان' : `${y} سنوات`);
+            const yText = y === 1 ? 'سنة' : (y === 2 ? 'سنتين' : `${y} سنوات`);
+            return `${yText} و ${mText}`;
+        }
+
+        // ==================== دوال التفاعل ====================
+        function syncSlider(id, val) {
+            document.getElementById(`${id}Input`).value = val;
+            if (id === 'accountSize') highlightAccountPreset(parseFloat(val));
+            updateSimulation();
+        }
+
+        function syncInput(id, val) {
+            const slider = document.getElementById(id);
+            const numVal = parseFloat(val);
+            if (!isNaN(numVal)) {
+                slider.value = numVal;
+                if (id === 'accountSize') highlightAccountPreset(numVal);
+                updateSimulation();
+            }
+        }
+
+        function setAccountPreset(size) {
+            document.getElementById('accountSize').value = size;
+            document.getElementById('accountSizeInput').value = size;
+            highlightAccountPreset(size);
+            updateSimulation();
+        }
+
+        function highlightAccountPreset(size) {
+            document.querySelectorAll('.acc-preset-btn').forEach(btn => {
+                const btnVal = parseFloat(btn.getAttribute('data-val'));
+                btn.className = btnVal === size
+                    ? 'acc-preset-btn text-[11px] font-bold py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition'
+                    : 'acc-preset-btn text-[11px] font-bold py-1 rounded-md bg-slate-850 text-slate-400 border border-slate-700/70 hover:text-white transition';
+            });
+        }
+
+        function selectPreset(id) {
+            const ms = MILESTONES.find(m => m.id === id);
+            if (!ms) return;
+
+            state.presetId = ms.id;
+            state.assetPriceM = ms.assetPriceM;
+            state.totalTargetM = ms.totalTargetM;
+            state.targetName = ms.name;
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-500/10', 'border-emerald-500', 'ring-1', 'ring-emerald-500/40');
+                btn.classList.add('border-slate-800', 'bg-slate-850/70');
+            });
+
+            const customBox = document.getElementById('btn-custom');
+            customBox.classList.remove('bg-cyan-500/10', 'border-cyan-500', 'ring-1', 'ring-cyan-500/40');
+            customBox.classList.add('border-slate-800', 'bg-slate-850/70');
+
+            const activeBtn = document.getElementById(`btn-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-800', 'bg-slate-850/70');
+                activeBtn.classList.add('bg-emerald-500/10', 'border-emerald-500', 'ring-1', 'ring-emerald-500/40');
+            }
+
+            updateSimulation();
+        }
+
+        // ==================== لوحة تعديل أسعار الأصول ====================
+        function togglePriceEditor() {
+            const panel = document.getElementById('priceEditorPanel');
+            const btn = document.getElementById('togglePriceEditorBtn');
+            const isHidden = panel.classList.toggle('hidden');
+            btn.className = isHidden
+                ? 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 transition'
+                : 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition';
+        }
+
+        function renderPriceEditor() {
+            const grid = document.getElementById('priceEditorGrid');
+            grid.innerHTML = '';
+
+            MILESTONES.forEach(ms => {
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${ms.color}"></span>
+                            ${ms.emoji} ${ms.name}
+                        </span>
+                        <span id="editor-total-${ms.id}" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200">
+                            المطلوب: ${formatDzdMillions(ms.totalTargetM)}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="edit-price-${ms.id}" class="block text-[10px] text-slate-400 mb-1">السعر (مليون)</label>
+                            <input type="number" dir="ltr" id="edit-price-${ms.id}" value="${ms.assetPriceM}" min="0" step="10"
+                                oninput="updateAssetPrice('${ms.id}')"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="edit-safety-${ms.id}" class="block text-[10px] text-slate-400 mb-1">هامش الأمان (مليون)</label>
+                            <input type="number" dir="ltr" id="edit-safety-${ms.id}" value="${ms.safetyM}" min="0" step="10"
+                                oninput="updateAssetPrice('${ms.id}')"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updatePresetCardsDisplay() {
+            MILESTONES.forEach(ms => {
+                const priceEl = document.getElementById(`card-price-${ms.id}`);
+                const safetyEl = document.getElementById(`card-safety-${ms.id}`);
+                const totalEl = document.getElementById(`card-total-${ms.id}`);
+                const editorTotalEl = document.getElementById(`editor-total-${ms.id}`);
+                if (priceEl) priceEl.textContent = formatDzdMillions(ms.assetPriceM);
+                if (safetyEl) safetyEl.textContent = `أمان: ${formatDzdMillions(ms.safetyM)}`;
+                if (totalEl) totalEl.textContent = formatDzdMillions(ms.totalTargetM);
+                if (editorTotalEl) editorTotalEl.textContent = `المطلوب: ${formatDzdMillions(ms.totalTargetM)}`;
+            });
+        }
+
+        function updateAssetPrice(id) {
+            const ms = MILESTONES.find(m => m.id === id);
+            if (!ms) return;
+
+            const priceVal = Math.max(0, parseFloat(document.getElementById(`edit-price-${id}`).value) || 0);
+            const safetyVal = Math.max(0, parseFloat(document.getElementById(`edit-safety-${id}`).value) || 0);
+
+            ms.assetPriceM = priceVal;
+            ms.safetyM = safetyVal;
+            ms.totalTargetM = priceVal + safetyVal;
+
+            saveMilestones();
+            updatePresetCardsDisplay();
+            renderSequentialQueueUI();
+
+            if (state.presetId === id) {
+                state.assetPriceM = ms.assetPriceM;
+                state.totalTargetM = ms.totalTargetM;
+            }
+
+            updateSimulation();
+        }
+
+        function resetPricesOnly() {
+            MILESTONES = DEFAULT_MILESTONES.map(m => ({ ...m }));
+            try { localStorage.removeItem(STORAGE_KEY_PRICES); } catch (_) {}
+            renderPriceEditor();
+            updatePresetCardsDisplay();
+            renderSequentialQueueUI();
+            if (state.presetId !== 'custom') {
+                selectPreset(state.presetId);
+            } else {
+                updateSimulation();
+            }
+        }
+
+        function activateCustomTarget() {
+            const assetVal = Math.max(0, parseFloat(document.getElementById('customAssetPrice').value) || 0);
+            const safetyVal = Math.max(0, parseFloat(document.getElementById('customSafetyReserve').value) || 0);
+            const totalVal = assetVal + safetyVal;
+
+            document.getElementById('customTotalBadge').textContent = `الإجمالي: ${formatDzdMillions(totalVal)}`;
+
+            state.presetId = 'custom';
+            state.assetPriceM = assetVal;
+            state.totalTargetM = totalVal;
+            state.targetName = 'هدف مخصص';
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-500/10', 'border-emerald-500', 'ring-1', 'ring-emerald-500/40');
+                btn.classList.add('border-slate-800', 'bg-slate-850/70');
+            });
+
+            const customBox = document.getElementById('btn-custom');
+            customBox.classList.remove('border-slate-800', 'bg-slate-850/70');
+            customBox.classList.add('bg-cyan-500/10', 'border-cyan-500', 'ring-1', 'ring-cyan-500/40');
+
+            updateSimulation();
+        }
+
+        function setDisplayCurrency(currency) {
+            state.displayCurrency = currency;
+            const btnDzd = document.getElementById('currencyBtnDzd');
+            const btnUsd = document.getElementById('currencyBtnUsd');
+
+            const activeClass = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 transition';
+            const inactiveClass = 'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition';
+
+            btnDzd.className = currency === 'DZD' ? activeClass : inactiveClass;
+            btnUsd.className = currency === 'USD' ? activeClass : inactiveClass;
+            updateSimulation();
+        }
+
+        function setSimulationMode(isSequential) {
+            state.sequentialMode = isSequential;
+            const btnSeq = document.getElementById('modeBtnSequential');
+            const btnSingle = document.getElementById('modeBtnSingle');
+            const panel = document.getElementById('sequentialPlanPanel');
+
+            const activeClass = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 transition';
+            const inactiveClass = 'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition';
+
+            btnSeq.className = isSequential ? activeClass : inactiveClass;
+            btnSingle.className = !isSequential ? activeClass : inactiveClass;
+            panel.classList.toggle('hidden', !isSequential);
+
+            updateSimulation();
+        }
+
+        function toggleTradeIn(checked) {
+            state.tradeInOnUpgrade = checked;
+            updateSimulation();
+        }
+
+        function addToQueue(id) {
+            if (!state.purchaseQueue.includes(id)) {
+                state.purchaseQueue.push(id);
+                renderSequentialQueueUI();
+                updateSimulation();
+            }
+        }
+
+        function removeFromQueue(idx) {
+            state.purchaseQueue.splice(idx, 1);
+            renderSequentialQueueUI();
+            updateSimulation();
+        }
+
+        function moveQueueItem(idx, dir) {
+            const newIdx = idx + dir;
+            if (newIdx < 0 || newIdx >= state.purchaseQueue.length) return;
+            const tmp = state.purchaseQueue[idx];
+            state.purchaseQueue[idx] = state.purchaseQueue[newIdx];
+            state.purchaseQueue[newIdx] = tmp;
+            renderSequentialQueueUI();
+            updateSimulation();
+        }
+
+        function renderSequentialQueueUI() {
+            const listEl = document.getElementById('sequentialQueueList');
+            const addBarEl = document.getElementById('sequentialAddBar');
+            listEl.innerHTML = '';
+            addBarEl.innerHTML = '';
+
+            if (!state.purchaseQueue.length) {
+                listEl.innerHTML = '<span class="text-xs text-slate-400">اختر أصولاً من الأسفل لبناء خطة الشراء بالترتيب.</span>';
+            } else {
+                state.purchaseQueue.forEach((id, idx) => {
+                    const ms = MILESTONES.find(m => m.id === id);
+                    if (!ms) return;
+
+                    const chip = document.createElement('div');
+                    chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border text-xs font-bold text-white';
+                    chip.style.borderColor = ms.color + '88';
+                    chip.innerHTML = `
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${idx + 1}</span>
+                        <span>${ms.emoji} ${ms.name}</span>
+                        <span class="text-[10px] text-slate-400">(-${formatDzdMillions(ms.assetPriceM)})</span>
+                        <div class="inline-flex items-center gap-0.5 mr-1 border-r border-slate-700 pr-1.5">
+                            ${idx > 0 ? `<button type="button" onclick="moveQueueItem(${idx}, -1)" title="تقديم" class="text-slate-400 hover:text-white px-0.5">→</button>` : ''}
+                            ${idx < state.purchaseQueue.length - 1 ? `<button type="button" onclick="moveQueueItem(${idx}, 1)" title="تأخير" class="text-slate-400 hover:text-white px-0.5">←</button>` : ''}
+                            <button type="button" onclick="removeFromQueue(${idx})" title="إزالة" class="text-rose-400 hover:text-rose-300 px-0.5">×</button>
+                        </div>
+                    `;
+                    listEl.appendChild(chip);
+
+                    if (idx < state.purchaseQueue.length - 1) {
+                        const arrow = document.createElement('span');
+                        arrow.className = 'text-slate-500 text-xs font-bold';
+                        arrow.textContent = '←';
+                        listEl.appendChild(arrow);
+                    }
+                });
+            }
+
+            const remaining = MILESTONES.filter(m => !state.purchaseQueue.includes(m.id));
+            if (remaining.length) {
+                const label = document.createElement('span');
+                label.className = 'text-[11px] text-slate-400 ml-1';
+                label.textContent = 'إضافة للخطة:';
+                addBarEl.appendChild(label);
+
+                remaining.forEach(ms => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.onclick = () => addToQueue(ms.id);
+                    btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 transition';
+                    btn.innerHTML = `<span class="text-emerald-400">+</span> ${ms.emoji} ${ms.name}`;
+                    addBarEl.appendChild(btn);
+                });
+            } else {
+                addBarEl.innerHTML = '<span class="text-[11px] text-emerald-400/80">جميع الأصول الستة مضافة في خطة الشراء.</span>';
+            }
+        }
+
+        function toggleMilestones() {
+            state.showMilestones = !state.showMilestones;
+            const btn = document.getElementById('toggleMilestonesBtn');
+            btn.className = state.showMilestones
+                ? 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition'
+                : 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-900 text-slate-400 border border-slate-700 hover:text-white transition';
+            updateSimulation();
+        }
+
+        function toggleTable() {
+            state.tableVisible = !state.tableVisible;
+            const wrapper = document.getElementById('tableWrapper');
+            const text = document.getElementById('tableToggleText');
+            const icon = document.getElementById('tableToggleIcon');
+
+            wrapper.style.display = state.tableVisible ? 'block' : 'none';
+            text.textContent = state.tableVisible ? 'إخفاء الجدول' : 'عرض الجدول';
+            icon.style.transform = state.tableVisible ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function resetDefaults() {
+            MILESTONES = DEFAULT_MILESTONES.map(m => ({ ...m }));
+            try { localStorage.removeItem(STORAGE_KEY_PRICES); } catch (_) {}
+            state.purchaseQueue = [...DEFAULT_QUEUE];
+            state.tradeInOnUpgrade = false;
+            document.getElementById('tradeInCheckbox').checked = false;
+            renderPriceEditor();
+            updatePresetCardsDisplay();
+            renderSequentialQueueUI();
+            renderSequentialQueueUI();
+            setAccountPreset(100000);
+            document.getElementById('profitSplit').value = 26.4;
+            document.getElementById('profitSplitInput').value = 26.4;
+            document.getElementById('monthlyReturn').value = 5;
+            document.getElementById('monthlyReturnInput').value = 5;
+            document.getElementById('monthlyExpense').value = 600;
+            document.getElementById('monthlyExpenseInput').value = 600;
+            document.getElementById('exchangeRate').value = 2.4;
+            document.getElementById('exchangeRateInput').value = 2.4;
+            document.getElementById('initialSavings').value = 0;
+            document.getElementById('initialSavingsInput').value = 0;
+            document.getElementById('horizonMonths').value = 60;
+            document.getElementById('horizonMonthsInput').value = 60;
+            selectPreset('house_normal');
+        }
+
+        // ==================== المحرك الرئيسي للحسابات ====================
+        function updateSimulation() {
+            state.accountSize = Math.max(10000, parseFloat(document.getElementById('accountSizeInput').value) || 100000);
+            state.monthlyReturn = Math.max(0.1, parseFloat(document.getElementById('monthlyReturnInput').value) || 5);
+            state.profitSplit = Math.max(1, Math.min(100, parseFloat(document.getElementById('profitSplitInput').value) || 26.4));
+            state.monthlyExpense = Math.max(0, parseFloat(document.getElementById('monthlyExpenseInput').value) || 0);
+            state.exchangeRate = Math.max(0.5, parseFloat(document.getElementById('exchangeRateInput').value) || 2.4);
+            state.initialSavingsM = Math.max(0, parseFloat(document.getElementById('initialSavingsInput').value) || 0);
+            state.horizonMonths = Math.max(3, Math.min(240, parseInt(document.getElementById('horizonMonthsInput').value) || 60));
+
+            const usdToMillionDzd = state.exchangeRate / 100;
+
+            document.getElementById('monthlyExpenseDzd').textContent = `(${formatDzdMillions(state.monthlyExpense * usdToMillionDzd)})`;
+            document.getElementById('thNetShare').textContent = `حصتك الصافية ${state.profitSplit}% ($)`;
+
+            // المسار المختار
+            const grossProfitSelectedUsd = state.accountSize * (state.monthlyReturn / 100);
+            const netShareSelectedUsd = grossProfitSelectedUsd * (state.profitSplit / 100);
+            const netSavingsSelectedUsd = netShareSelectedUsd - state.monthlyExpense;
+            const netSavingsSelectedM = netSavingsSelectedUsd * usdToMillionDzd;
+
+            // أقصى توسع (2M$)
+            const netShareMaxUsd = 2000000 * (state.monthlyReturn / 100) * (state.profitSplit / 100);
+            const netSavingsMaxUsd = netShareMaxUsd - state.monthlyExpense;
+            const netSavingsMaxM = netSavingsMaxUsd * usdToMillionDzd;
+
+            const targetTotalUsd = state.totalTargetM / usdToMillionDzd;
+            const remainingTargetM = Math.max(0, state.totalTargetM - state.initialSavingsM);
+
+            const monthsToGoalSelected = netSavingsSelectedM > 0 ? Math.ceil(remainingTargetM / netSavingsSelectedM) : Infinity;
+            const monthsToGoalMax = netSavingsMaxM > 0 ? Math.ceil(remainingTargetM / netSavingsMaxM) : Infinity;
+
+            // تحديث البطاقة 1
+            const kpi1DzdEl = document.getElementById('kpiNetSavingsSelectedDzd');
+            const kpi1UsdEl = document.getElementById('kpiNetSavingsSelectedUsd');
+            if (netSavingsSelectedM >= 0) {
+                kpi1DzdEl.textContent = formatDzdMillions(netSavingsSelectedM);
+                kpi1DzdEl.className = 'text-2xl font-extrabold text-white';
+                kpi1UsdEl.textContent = `يعادل ${formatUsd(netSavingsSelectedUsd)} شهرياً (حجم ${formatUsd(state.accountSize)})`;
+                kpi1UsdEl.className = 'text-xs font-semibold text-emerald-400 mt-1';
+            } else {
+                kpi1DzdEl.textContent = `عجز ${formatDzdMillions(Math.abs(netSavingsSelectedM))}`;
+                kpi1DzdEl.className = 'text-2xl font-extrabold text-rose-400';
+                kpi1UsdEl.textContent = `المصروف يتجاوز الربح بـ ${formatUsd(Math.abs(netSavingsSelectedUsd))}`;
+                kpi1UsdEl.className = 'text-xs font-semibold text-rose-400 mt-1';
+            }
+
+            // تحديث البطاقة 2
+            const timeSelMonthsEl = document.getElementById('kpiTimeSelectedMonths');
+            const timeSelYearsEl = document.getElementById('kpiTimeSelectedYears');
+            const timeCompareEl = document.getElementById('kpiTimeCompareNote');
+            if (remainingTargetM === 0) {
+                timeSelMonthsEl.textContent = 'الهدف محقق!';
+                timeSelYearsEl.textContent = '(مدخراتك تكفي حالياً)';
+                timeCompareEl.textContent = 'أنت جاهز للشراء الآن';
+            } else if (isFinite(monthsToGoalSelected)) {
+                timeSelMonthsEl.textContent = `${monthsToGoalSelected} ${monthsToGoalSelected <= 10 ? 'أشهر' : 'شهراً'}`;
+                timeSelYearsEl.textContent = `(${formatMonthsToYears(monthsToGoalSelected)})`;
+                timeCompareEl.textContent = `لجمع ${formatDzdMillions(state.totalTargetM)} (${state.targetName})`;
+            } else {
+                timeSelMonthsEl.textContent = 'غير ممكن';
+                timeSelYearsEl.textContent = '(وسّع الحساب أو قلل المصروف)';
+                timeCompareEl.textContent = 'صافي الادخار الشهري سالب أو صفر';
+            }
+
+            // تحديث البطاقة 3
+            const safetyM = Math.max(0, state.totalTargetM - state.assetPriceM);
+            document.getElementById('kpiTotalTargetDzd').textContent = formatDzdMillions(state.totalTargetM);
+            document.getElementById('kpiTotalTargetUsd').textContent = `(${formatUsd(targetTotalUsd)})`;
+            document.getElementById('kpiTargetBreakdown').textContent =
+                `${formatDzdMillions(state.assetPriceM)} سعر الأصل + ${formatDzdMillions(safetyM)} احتياطي أمان`;
+
+            // تحديث البطاقة 4
+            const kpiMaxDzdEl = document.getElementById('kpiMaxScaleDzd');
+            const kpiMaxUsdEl = document.getElementById('kpiMaxScaleUsd');
+            if (netSavingsMaxM > 0) {
+                kpiMaxDzdEl.textContent = formatDzdMillions(netSavingsMaxM);
+                const maxTimeTxt = remainingTargetM === 0
+                    ? 'الهدف محقق!'
+                    : (monthsToGoalMax === 1
+                        ? 'يحقق الهدف في شهر واحد!'
+                        : `يحقق الهدف خلال ${monthsToGoalMax} ${monthsToGoalMax <= 10 ? 'أشهر' : 'شهراً'}!`);
+                kpiMaxUsdEl.textContent = `${formatUsd(netSavingsMaxUsd)} شهرياً — ${maxTimeTxt}`;
+            } else {
+                kpiMaxDzdEl.textContent = '0 مليون';
+                kpiMaxUsdEl.textContent = 'عدّل نسبة الربح أو المصروف';
+            }
+
+            // تحديث نصوص الرسم البياني
+            document.getElementById('chartSubtitle').textContent =
+                `الهدف: ${formatDzdMillions(state.totalTargetM)} (${state.targetName}) | حجم الحساب المختار: ${formatUsd(state.accountSize)} بحصة ${state.profitSplit}%`;
+            document.getElementById('targetUsdBadge').textContent =
+                `الهدف بالدولار: ${formatUsd(targetTotalUsd)}`;
+
+            // بناء سلسلة البيانات (في وضع الشراء المتتابع أو وضع الهدف الواحد)
+            const labels = [];
+            const dataSelected = [];
+            const targetLine = [];
+            const rawMonthsData = [];
+            const initialUsd = state.initialSavingsM / usdToMillionDzd;
+            let milestoneResults = [];
+
+            if (state.sequentialMode) {
+                // محاكاة شهر بشهر مع خصم قيمة كل أصل عند شرائه
+                const maxSimMonths = Math.max(state.horizonMonths, 360);
+                let balanceM = state.initialSavingsM;
+                let queueIdx = 0;
+                let ownedCarPriceM = 0;
+                let ownedHousePriceM = 0;
+                let totalSpentM = 0;
+                const purchasedEvents = [];
+
+                for (let m = 0; m <= maxSimMonths; m++) {
+                    if (m > 0) {
+                        balanceM = Math.max(0, balanceM + netSavingsSelectedM);
+                    }
+
+                    const monthPurchases = [];
+                    while (queueIdx < state.purchaseQueue.length) {
+                        const item = MILESTONES.find(x => x.id === state.purchaseQueue[queueIdx]);
+                        if (!item) { queueIdx++; continue; }
+
+                        const isCar = item.id.startsWith('car_');
+                        const isHouse = item.id.startsWith('house_');
+                        let creditM = 0;
+                        if (state.tradeInOnUpgrade) {
+                            if (isCar && ownedCarPriceM > 0) creditM = Math.min(item.assetPriceM, ownedCarPriceM);
+                            if (isHouse && ownedHousePriceM > 0) creditM = Math.min(item.assetPriceM, ownedHousePriceM);
+                        }
+
+                        const netPriceM = Math.max(0, item.assetPriceM - creditM);
+                        const requiredCashM = netPriceM + item.safetyM;
+
+                        if (balanceM >= requiredCashM) {
+                            const balanceBeforeM = balanceM;
+                            balanceM = Math.max(0, balanceM - netPriceM);
+                            totalSpentM += netPriceM;
+                            if (isCar) ownedCarPriceM = item.assetPriceM;
+                            if (isHouse) ownedHousePriceM = item.assetPriceM;
+
+                            const evt = {
+                                ...item,
+                                order: queueIdx + 1,
+                                month: m,
+                                spentM: netPriceM,
+                                creditM,
+                                balanceBeforeM,
+                                balanceAfterM: balanceM,
+                                inHorizon: m <= state.horizonMonths
+                            };
+                            purchasedEvents.push(evt);
+                            monthPurchases.push(evt);
+                            queueIdx++;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    if (m <= state.horizonMonths) {
+                        labels.push(m === 0 ? 'البداية' : `شهر ${m}`);
+                        const selUsd = balanceM / usdToMillionDzd;
+
+                        if (state.displayCurrency === 'DZD') {
+                            dataSelected.push(Number(balanceM.toFixed(1)));
+                            targetLine.push(Number(state.totalTargetM.toFixed(1)));
+                        } else {
+                            dataSelected.push(Math.round(selUsd));
+                            targetLine.push(Math.round(targetTotalUsd));
+                        }
+
+                        rawMonthsData.push({
+                            month: m,
+                            grossProfitUsd: grossProfitSelectedUsd,
+                            netShareUsd: netShareSelectedUsd,
+                            netSavingsUsd: netSavingsSelectedUsd,
+                            netSavingsM: netSavingsSelectedM,
+                            cumM: balanceM,
+                            cumUsd: selUsd,
+                            pct: state.totalTargetM > 0 ? Math.min(100, (balanceM / state.totalTargetM) * 100) : 100,
+                            purchases: monthPurchases
+                        });
+                    }
+
+                    if (m > state.horizonMonths && (queueIdx >= state.purchaseQueue.length || netSavingsSelectedM <= 0)) {
+                        break;
+                    }
+                }
+
+                // إضافة العناصر التي لم تُشترَ حتى نهاية المحاكاة (360 شهراً)
+                for (let idx = queueIdx; idx < state.purchaseQueue.length; idx++) {
+                    const item = MILESTONES.find(x => x.id === state.purchaseQueue[idx]);
+                    if (!item) continue;
+                    purchasedEvents.push({
+                        ...item,
+                        order: idx + 1,
+                        month: Infinity,
+                        spentM: item.assetPriceM,
+                        creditM: 0,
+                        balanceBeforeM: 0,
+                        balanceAfterM: 0,
+                        inHorizon: false
+                    });
+                }
+
+                milestoneResults = purchasedEvents;
+
+                // تحديث البطاقة 2 ونص الرسم البياني في وضع الشراء المتتابع
+                if (state.purchaseQueue.length > 0) {
+                    const lastItem = milestoneResults[milestoneResults.length - 1];
+                    if (lastItem && isFinite(lastItem.month)) {
+                        timeSelMonthsEl.textContent = lastItem.month === 0
+                            ? 'الخطة محققة!'
+                            : `${lastItem.month} ${lastItem.month <= 10 ? 'أشهر' : 'شهراً'}`;
+                        timeSelYearsEl.textContent = lastItem.month === 0 ? '(الآن)' : `(${formatMonthsToYears(lastItem.month)})`;
+                        timeCompareEl.textContent = `لإتمام ${state.purchaseQueue.length} مشتريات بإجمالي إنفاق ${formatDzdMillions(totalSpentM)}`;
+                    } else {
+                        timeSelMonthsEl.textContent = 'أكثر من 30 سنة';
+                        timeSelYearsEl.textContent = '(وسّع الحساب أو عدّل الخطة)';
+                        timeCompareEl.textContent = 'بعض عناصر الخطة تحتاج وقتاً أطول أو ادخاراً أعلى';
+                    }
+                }
+
+                document.getElementById('chartSubtitle').textContent =
+                    `وضع الشراء المتتابع: يتم طرح سعر كل أصل من رصيدك عند شرائه مع الحفاظ على هامش الأمان | حجم الحساب: ${formatUsd(state.accountSize)}`;
+            } else {
+                // الوضع العادي (هدف واحد بدون خصم)
+                for (let m = 0; m <= state.horizonMonths; m++) {
+                    labels.push(m === 0 ? 'البداية' : `شهر ${m}`);
+
+                    const selM = Math.max(0, state.initialSavingsM + netSavingsSelectedM * m);
+                    const selUsd = Math.max(0, initialUsd + netSavingsSelectedUsd * m);
+
+                    if (state.displayCurrency === 'DZD') {
+                        dataSelected.push(Number(selM.toFixed(1)));
+                        targetLine.push(Number(state.totalTargetM.toFixed(1)));
+                    } else {
+                        dataSelected.push(Math.round(selUsd));
+                        targetLine.push(Math.round(targetTotalUsd));
+                    }
+
+                    rawMonthsData.push({
+                        month: m,
+                        grossProfitUsd: grossProfitSelectedUsd,
+                        netShareUsd: netShareSelectedUsd,
+                        netSavingsUsd: netSavingsSelectedUsd,
+                        netSavingsM: netSavingsSelectedM,
+                        cumM: selM,
+                        cumUsd: selUsd,
+                        pct: state.totalTargetM > 0 ? Math.min(100, (selM / state.totalTargetM) * 100) : 100,
+                        purchases: []
+                    });
+                }
+
+                milestoneResults = MILESTONES.map(ms => {
+                    const remM = Math.max(0, ms.totalTargetM - state.initialSavingsM);
+                    const month = remM === 0 ? 0 : (netSavingsSelectedM > 0 ? Math.ceil(remM / netSavingsSelectedM) : Infinity);
+                    return {
+                        ...ms,
+                        month,
+                        spentM: 0,
+                        inHorizon: isFinite(month) && month <= state.horizonMonths
+                    };
+                });
+            }
+
+            renderMilestonesStrip(milestoneResults);
+            renderChart(labels, dataSelected, targetLine, usdToMillionDzd, milestoneResults);
+            renderTable(rawMonthsData, monthsToGoalSelected);
+        }
+
+        // ==================== شريط معالم الشراء أسفل المنحنى ====================
+        function renderMilestonesStrip(milestoneResults) {
+            const container = document.getElementById('chartMilestonesStrip');
+            const titleEl = document.getElementById('milestonesStripTitle');
+            container.innerHTML = '';
+
+            titleEl.innerHTML = state.sequentialMode
+                ? '<i data-lucide="flag" class="w-3.5 h-3.5 text-emerald-400"></i> الجدول الزمني لخطة الشراء المتتابع (مع الرصيد المتبقي بعد خصم السعر):'
+                : '<i data-lucide="flag" class="w-3.5 h-3.5 text-emerald-400"></i> مواعيد إمكانية الشراء (هدف واحد بدون خصم) — اضغط على أي أصل لاختياره:';
+            lucide.createIcons();
+
+            if (!milestoneResults.length) {
+                container.innerHTML = '<div class="col-span-full text-xs text-slate-400 py-2">أضف أصلاً واحداً على الأقل في خطة الشراء أعلاه.</div>';
+                return;
+            }
+
+            milestoneResults.forEach(ms => {
+                const isSelected = state.presetId === ms.id;
+                let statusText = 'غير ممكن';
+                let statusClass = 'text-rose-400';
+
+                if (ms.month === 0) {
+                    statusText = 'متاح الآن';
+                    statusClass = 'text-emerald-400';
+                } else if (isFinite(ms.month)) {
+                    const mLabel = `شهر ${ms.month}`;
+                    statusText = ms.inHorizon ? `${mLabel} ✓` : `${mLabel} (خارج الأفق)`;
+                    statusClass = ms.inHorizon ? 'text-white' : 'text-slate-400';
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectPreset(ms.id);
+                btn.className = isSelected
+                    ? 'text-right flex flex-col gap-1 px-3 py-2 rounded-xl border border-emerald-500/60 bg-emerald-500/10 transition'
+                    : 'text-right flex flex-col gap-1 px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/70 hover:border-slate-700 transition';
+
+                const orderBadge = state.sequentialMode && ms.order
+                    ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">${ms.order}</span>`
+                    : '';
+
+                const deductionLine = state.sequentialMode && isFinite(ms.month)
+                    ? `<div class="flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-800/70 pt-1">
+                           <span class="text-rose-400">خصم: -${formatDzdMillions(ms.spentM)}${ms.creditM > 0 ? ' (بعد الترقية)' : ''}</span>
+                           <span class="text-emerald-400">المتبقي: ${formatDzdMillions(ms.balanceAfterM)}</span>
+                       </div>`
+                    : '';
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="flex items-center gap-1.5 text-xs font-bold text-slate-200 truncate">
+                            ${orderBadge}
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${ms.color}"></span>
+                            <span>${ms.emoji} ${ms.name}</span>
+                        </span>
+                        <span class="text-[11px] font-bold shrink-0 ${statusClass}">${statusText}</span>
+                    </div>
+                    ${deductionLine}
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        // ==================== الرسم البياني ====================
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function createMilestonesPlugin(milestoneResults) {
+            return {
+                id: 'purchaseMilestonesPlugin',
+                afterDatasetsDraw(chart) {
+                    if (!state.showMilestones) return;
+                    const visible = milestoneResults.filter(ms => ms.inHorizon);
+                    if (!visible.length) return;
+
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta || !meta.data || !meta.data.length) return;
+
+                    const { ctx, chartArea } = chart;
+                    const placedBoxes = [];
+
+                    ctx.save();
+                    ctx.font = '700 11px Cairo, sans-serif';
+                    ctx.textBaseline = 'middle';
+                    ctx.textAlign = 'center';
+
+                    // ترتيب المعالم من اليسار إلى اليمين على المحور السيني لتفادي التداخل
+                    const items = visible
+                        .map(ms => ({ ms, pt: meta.data[ms.month] }))
+                        .filter(item => item.pt)
+                        .sort((a, b) => a.pt.x - b.pt.x);
+
+                    items.forEach(({ ms, pt }) => {
+                        const px = pt.x;
+                        const py = pt.y;
+
+                        // خط عمودي متقطع خفيف نحو محور الأشهر
+                        ctx.save();
+                        ctx.strokeStyle = ms.color + '55';
+                        ctx.lineWidth = 1.25;
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px, chartArea.bottom);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // نقطة متوهجة على المنحنى
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(px, py, 7, 0, Math.PI * 2);
+                        ctx.fillStyle = ms.color + '33';
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+                        ctx.fillStyle = ms.color;
+                        ctx.fill();
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeStyle = '#090d16';
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // نص البطاقة
+                        const monthTag = ms.month === 0 ? 'الآن' : `ش ${ms.month}`;
+                        const spentTag = state.sequentialMode && ms.spentM > 0 ? ` | -${formatDzdMillions(ms.spentM)}` : '';
+                        const text = `${ms.emoji} ${ms.name} (${monthTag}${spentTag})`;
+                        const textW = ctx.measureText(text).width;
+                        const boxW = textW + 14;
+                        const boxH = 22;
+
+                        const clampedX = Math.max(
+                            chartArea.left + 4,
+                            Math.min(chartArea.right - boxW - 4, px - boxW / 2)
+                        );
+
+                        // تجربة عدة مواضع عمودية لتجنب تداخل البطاقات
+                        const yCandidates = [
+                            py - boxH - 12,
+                            py - boxH - 38,
+                            py - boxH - 64,
+                            py + 14,
+                            py + 40,
+                            py + 66,
+                            py - boxH - 90,
+                            py + 92
+                        ];
+
+                        let chosenY = yCandidates[0];
+                        for (const cand of yCandidates) {
+                            const clampedY = Math.max(chartArea.top + 4, Math.min(chartArea.bottom - boxH - 4, cand));
+                            const candidateBox = {
+                                left: clampedX - 3,
+                                right: clampedX + boxW + 3,
+                                top: clampedY - 3,
+                                bottom: clampedY + boxH + 3
+                            };
+                            const overlaps = placedBoxes.some(b =>
+                                !(candidateBox.right < b.left || candidateBox.left > b.right ||
+                                  candidateBox.bottom < b.top || candidateBox.top > b.bottom)
+                            );
+                            if (!overlaps) {
+                                chosenY = clampedY;
+                                break;
+                            }
+                        }
+
+                        placedBoxes.push({
+                            left: clampedX - 3,
+                            right: clampedX + boxW + 3,
+                            top: chosenY - 3,
+                            bottom: chosenY + boxH + 3
+                        });
+
+                        // خط توصيل صغير بين البطاقة والنقطة
+                        const boxCenterX = clampedX + boxW / 2;
+                        const anchorY = chosenY + boxH < py ? chosenY + boxH : chosenY;
+                        ctx.save();
+                        ctx.strokeStyle = ms.color + 'AA';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(boxCenterX, anchorY);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // رسم البطاقة (Pill)
+                        ctx.save();
+                        drawRoundedRect(ctx, clampedX, chosenY, boxW, boxH, 7);
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                        ctx.fill();
+                        ctx.lineWidth = 1.3;
+                        ctx.strokeStyle = ms.color;
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.fillText(text, boxCenterX, chosenY + boxH / 2 + 0.5);
+                        ctx.restore();
+                    });
+
+                    ctx.restore();
+                }
+            };
+        }
+
+        function renderChart(labels, dataSelected, targetLine, usdToMillionDzd, milestoneResults) {
+            const ctx = document.getElementById('wealthChart').getContext('2d');
+            const isDzd = state.displayCurrency === 'DZD';
+
+            if (chartInstance) chartInstance.destroy();
+
+            const datasets = [
+                {
+                    label: state.sequentialMode
+                        ? `الرصيد النقدي الفعلي بعد المشتريات (${formatUsd(state.accountSize)})`
+                        : `المسار المختار (${formatUsd(state.accountSize)})`,
+                    data: dataSelected,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    borderWidth: 3,
+                    pointRadius: state.horizonMonths <= 36 ? 3 : 1.5,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: state.sequentialMode ? 0.05 : 0.25
+                },
+                {
+                    label: `خط الهدف المطلوب (${state.targetName})`,
+                    data: targetLine,
+                    borderColor: '#f59e0b',
+                    borderWidth: 2,
+                    borderDash: [8, 6],
+                    pointRadius: 0,
+                    pointHoverRadius: 0,
+                    fill: false
+                }
+            ];
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets },
+                plugins: [createMilestonesPlugin(milestoneResults)],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: { top: 24, left: 6, right: 6 }
+                    },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#e2e8f0',
+                                font: { family: 'Cairo', size: 12, weight: '600' },
+                                usePointStyle: true,
+                                padding: 16
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 12,
+                            titleFont: { family: 'Cairo', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Cairo', size: 12 },
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y;
+                                    if (isDzd) {
+                                        const usdEq = Math.round(val / usdToMillionDzd);
+                                        return ` ${context.dataset.label}: ${formatDzdMillions(val)} (${usdEq.toLocaleString('en-US')} $)`;
+                                    }
+                                    const dzdEq = val * usdToMillionDzd;
+                                    return ` ${context.dataset.label}: ${val.toLocaleString('en-US')} $ (${formatDzdMillions(dzdEq)})`;
+                                },
+                                afterBody: function(items) {
+                                    if (!items.length) return '';
+                                    const monthIdx = items[0].dataIndex;
+                                    const unlockedNow = milestoneResults.filter(ms => ms.month === monthIdx);
+                                    if (!unlockedNow.length) return '';
+                                    if (state.sequentialMode) {
+                                        return unlockedNow.map(ms =>
+                                            `\n🛒 تم شراء: ${ms.emoji} ${ms.name} (خصم ${formatDzdMillions(ms.spentM)} ← المتبقي ${formatDzdMillions(ms.balanceAfterM)})`
+                                        ).join('');
+                                    }
+                                    const names = unlockedNow.map(ms => `${ms.emoji} ${ms.name}`).join('، ');
+                                    return `\n🎯 متاح للشراء في هذا الشهر: ${names}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Cairo', size: 11 }, maxTicksLimit: 15 }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'Cairo', size: 11 },
+                                callback: function(value) {
+                                    if (isDzd) {
+                                        return value >= 1000 ? `${value / 1000} مليار` : `${value} م`;
+                                    }
+                                    return `${value.toLocaleString('en-US')} $`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== الجدول التفصيلي ====================
+        function renderTable(rows, monthsToGoalSelected) {
+            const tbody = document.getElementById('breakdownTableBody');
+            tbody.innerHTML = '';
+
+            rows.forEach(row => {
+                if (row.month === 0) return;
+
+                const hasPurchases = row.purchases && row.purchases.length > 0;
+                const isExactGoalMonth = !state.sequentialMode && row.month === monthsToGoalSelected;
+                const reached = row.cumM >= state.totalTargetM;
+
+                const tr = document.createElement('tr');
+                tr.className = (isExactGoalMonth || hasPurchases)
+                    ? 'bg-emerald-500/15 border-y border-emerald-500/40 transition-colors'
+                    : 'hover:bg-slate-800/40 transition-colors';
+
+                const netSaveColor = row.netSavingsM >= 0 ? 'text-white' : 'text-rose-400';
+
+                const purchaseBadges = hasPurchases
+                    ? row.purchases.map(p =>
+                        `<span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-extrabold">شراء ${p.emoji} ${p.name} (-${formatDzdMillions(p.spentM)})</span>`
+                      ).join(' ')
+                    : (isExactGoalMonth
+                        ? '<span class="text-[10px] bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full font-extrabold">شهر تحقيق الهدف!</span>'
+                        : '');
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-slate-200">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span>الشهر ${row.month}</span>
+                            ${purchaseBadges}
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-slate-300 font-semibold">${formatUsd(row.grossProfitUsd)}</td>
+                    <td class="py-3 px-4 text-blue-400 font-semibold">${formatUsd(row.netShareUsd)}</td>
+                    <td class="py-3 px-4">
+                        <span class="font-bold ${netSaveColor}">${formatDzdMillions(row.netSavingsM)}</span>
+                        <span class="text-[11px] text-slate-400 block">(${formatUsd(row.netSavingsUsd)})</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="font-extrabold ${reached ? 'text-emerald-400' : 'text-white'}">${formatDzdMillions(row.cumM)}</span>
+                        <span class="text-[11px] text-slate-400 block">${formatUsd(row.cumUsd)}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2 text-xs font-bold">
+                            <span class="${reached ? 'text-emerald-400' : 'text-slate-300'}">${Math.round(row.pct)}%</span>
+                        </div>
+                        <div class="w-28 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                            <div class="${reached ? 'bg-emerald-400' : 'bg-blue-500'} h-full transition-all duration-300" style="width: ${row.pct}%"></div>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPriceEditor();
+            updatePresetCardsDisplay();
+            renderSequentialQueueUI();
+            renderSequentialQueueUI();
+            selectPreset('house_normal');
+        });
+    </script>
+</body>
+</html>
