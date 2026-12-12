@@ -149,27 +149,52 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-2">
                     <i data-lucide="target" class="w-5 h-5 text-emerald-400"></i>
-                    <h2 class="text-base sm:text-lg font-bold text-white">1. اختر الهدف المالي المستهدف (السعر + هامش الأمان)</h2>
+                    <h2 class="text-base sm:text-lg font-bold text-white">1. الأهداف والمشتريات (السعر + هامش الأمان)</h2>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
-                    <span class="text-xs text-slate-400 bg-slate-800/80 px-3 py-1 rounded-full border border-slate-700/50">
-                        القاعدة: لا تشتري الأصل إلا بوجود سيولة أمان إضافية
-                    </span>
                     <button type="button" id="togglePriceEditorBtn" onclick="togglePriceEditor()"
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 transition">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        تعديل أسعار السيارات والمنازل
+                        تعديل الأسعار
                     </button>
                 </div>
             </div>
 
-            <!-- لوحة تعديل أسعار المنازل والسيارات (قابلة للفتح والإغلاق) -->
+            <!-- شريط حساب هامش الأمان تلقائياً -->
+            <div class="mb-4 p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer select-none">
+                        <input type="checkbox" id="autoSafetyCheckbox" checked onchange="toggleAutoSafety(this.checked)"
+                            class="rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500">
+                        <span>حساب هامش الأمان تلقائياً حسب نوع الأصل ومصروفك الشهري</span>
+                    </label>
+                    <span id="autoSafetyHint" class="text-[11px] text-slate-400">
+                        (الثابت: 40% + 6 أشهر معيشة | المستهلك: 4× السعر)
+                    </span>
+                </div>
+                <div id="safetyProfileGroup" class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 self-start md:self-auto shrink-0">
+                    <button type="button" id="safetyBtn-conservative" onclick="setSafetyProfile('conservative')"
+                        class="px-2.5 py-1 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition">
+                        متحفظ
+                    </button>
+                    <button type="button" id="safetyBtn-balanced" onclick="setSafetyProfile('balanced')"
+                        class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-500 text-slate-950 transition">
+                        متوازن
+                    </button>
+                    <button type="button" id="safetyBtn-aggressive" onclick="setSafetyProfile('aggressive')"
+                        class="px-2.5 py-1 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition">
+                        جريء
+                    </button>
+                </div>
+            </div>
+
+            <!-- لوحة تعديل أسعار الأصول (قابلة للفتح والإغلاق) -->
             <div id="priceEditorPanel" class="hidden mb-4 p-4 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
                     <div>
                         <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
                             <i data-lucide="edit-3" class="w-4 h-4 text-emerald-400"></i>
-                            تعديل أسعار المنازل والسيارات (بالمليون سنتيم)
+                            تعديل أسعار الأصول والمشتريات (بالمليون سنتيم)
                         </h3>
                         <p class="text-[11px] text-slate-400 mt-0.5">
                             أي تعديل يُحدّث البطاقات والمنحنى ومعالم الشراء والجدول فوراً ويُحفظ تلقائياً في متصفحك.
@@ -178,7 +203,7 @@
                     <button type="button" onclick="resetPricesOnly()"
                         class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        استعادة الأسعار الافتراضية
+                        استعادة الافتراضي
                     </button>
                 </div>
                 <div id="priceEditorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -186,106 +211,56 @@
                 </div>
             </div>
 
+            <!-- شبكة بطاقات الأصول (المنازل + السيارات + المشتريات المضافة) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="presetsContainer">
-                <!-- منزل عادي -->
-                <button onclick="selectPreset('house_normal')" id="btn-house_normal"
-                    class="preset-btn text-right p-3.5 rounded-xl border transition-all duration-200 flex flex-col justify-between bg-emerald-500/10 border-emerald-500 ring-1 ring-emerald-500/40">
-                    <div class="flex items-center justify-between w-full mb-1.5">
-                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
-                            <i data-lucide="home" class="w-4 h-4 text-emerald-400"></i> منزل عادي
-                        </span>
-                        <span id="card-safety-house_normal" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">أمان: 300 مليون</span>
-                    </div>
-                    <div class="text-xs text-slate-300">سعر العقار: <span id="card-price-house_normal" class="font-bold text-white">650 مليون</span></div>
-                    <div class="text-xs text-emerald-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-house_normal">950 مليون</span></div>
-                </button>
+                <!-- يتم توليد البطاقات ديناميكياً عبر JavaScript -->
+            </div>
 
-                <!-- منزل جيد -->
-                <button onclick="selectPreset('house_good')" id="btn-house_good"
-                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
-                    <div class="flex items-center justify-between w-full mb-1.5">
-                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
-                            <i data-lucide="building-2" class="w-4 h-4 text-blue-400"></i> منزل جيد
-                        </span>
-                        <span id="card-safety-house_good" class="text-[11px] text-slate-400">أمان: 500 مليون</span>
-                    </div>
-                    <div class="text-xs text-slate-300">سعر العقار: <span id="card-price-house_good" class="font-bold text-white">1.2 مليار</span></div>
-                    <div class="text-xs text-blue-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-house_good">1.7 مليار</span></div>
-                </button>
+            <!-- نموذج إضافة مشترى جديد غير السيارة والمنزل -->
+            <div class="mt-4 p-4 rounded-xl border border-cyan-500/30 bg-slate-950/70 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span class="font-bold text-sm text-white flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i>
+                        إضافة مشترى جديد (غير السيارة والمنزل)
+                    </span>
+                    <span id="newItemPreviewBadge" class="text-xs px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold self-start sm:self-auto">
+                        الأمان التلقائي: 400 مليون ← المطلوب: 500 مليون
+                    </span>
+                </div>
 
-                <!-- منزل فاخر -->
-                <button onclick="selectPreset('house_luxury')" id="btn-house_luxury"
-                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
-                    <div class="flex items-center justify-between w-full mb-1.5">
-                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
-                            <i data-lucide="castle" class="w-4 h-4 text-purple-400"></i> منزل فاخر
-                        </span>
-                        <span id="card-safety-house_luxury" class="text-[11px] text-slate-400">أمان: 2 مليار</span>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-4">
+                        <label for="newItemName" class="block text-[11px] text-slate-400 mb-1">اسم المشترى</label>
+                        <input type="text" id="newItemName" placeholder="مثال: أرض، محل تجاري، زواج، سفر..."
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-bold placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none">
                     </div>
-                    <div class="text-xs text-slate-300">سعر العقار: <span id="card-price-house_luxury" class="font-bold text-white">5 مليار</span></div>
-                    <div class="text-xs text-purple-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-house_luxury">7 مليار</span></div>
-                </button>
 
-                <!-- سيارة عادية -->
-                <button onclick="selectPreset('car_normal')" id="btn-car_normal"
-                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
-                    <div class="flex items-center justify-between w-full mb-1.5">
-                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
-                            <i data-lucide="car" class="w-4 h-4 text-amber-400"></i> سيارة عادية
-                        </span>
-                        <span id="card-safety-car_normal" class="text-[11px] text-slate-400">أمان: 800 مليون</span>
+                    <div class="sm:col-span-2">
+                        <label for="newItemPrice" class="block text-[11px] text-slate-400 mb-1">السعر (مليون)</label>
+                        <input type="number" dir="ltr" id="newItemPrice" value="100" min="1" step="10" oninput="updateNewItemPreview()"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-bold focus:border-cyan-500 focus:outline-none">
                     </div>
-                    <div class="text-xs text-slate-300">سعر السيارة: <span id="card-price-car_normal" class="font-bold text-white">200 مليون</span></div>
-                    <div class="text-xs text-amber-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-car_normal">1 مليار</span></div>
-                </button>
 
-                <!-- سيارة جيدة -->
-                <button onclick="selectPreset('car_good')" id="btn-car_good"
-                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
-                    <div class="flex items-center justify-between w-full mb-1.5">
-                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
-                            <i data-lucide="car-front" class="w-4 h-4 text-orange-400"></i> سيارة جيدة
-                        </span>
-                        <span id="card-safety-car_good" class="text-[11px] text-slate-400">أمان: 1.2 مليار</span>
-                    </div>
-                    <div class="text-xs text-slate-300">سعر السيارة: <span id="card-price-car_good" class="font-bold text-white">300 مليون</span></div>
-                    <div class="text-xs text-orange-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-car_good">1.5 مليار</span></div>
-                </button>
-
-                <!-- سيارة فارهة -->
-                <button onclick="selectPreset('car_luxury')" id="btn-car_luxury"
-                    class="preset-btn text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between">
-                    <div class="flex items-center justify-between w-full mb-1.5">
-                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
-                            <i data-lucide="gauge" class="w-4 h-4 text-rose-400"></i> سيارة فارهة
-                        </span>
-                        <span id="card-safety-car_luxury" class="text-[11px] text-slate-400">أمان: 2.4 مليار</span>
-                    </div>
-                    <div class="text-xs text-slate-300">سعر السيارة: <span id="card-price-car_luxury" class="font-bold text-white">600 مليون</span></div>
-                    <div class="text-xs text-rose-400 font-bold mt-1">المطلوب في يدك: <span id="card-total-car_luxury">3 مليار</span></div>
-                </button>
-
-                <!-- هدف مخصص -->
-                <div id="btn-custom" class="sm:col-span-2 p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 flex flex-col justify-between transition-all duration-200">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="font-bold text-sm text-white flex items-center gap-1.5">
-                            <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i> هدف مخصص (بالمليون سنتيم)
-                        </span>
-                        <span id="customTotalBadge" class="text-xs px-2.5 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold">
-                            الإجمالي: 800 مليون
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="customAssetPrice" class="block text-[11px] text-slate-400 mb-1">سعر الأصل (مليون)</label>
-                            <input type="number" dir="ltr" id="customAssetPrice" value="400" min="10" step="10" oninput="activateCustomTarget()"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white font-bold focus:border-cyan-500 focus:outline-none">
+                    <div class="sm:col-span-4">
+                        <span class="block text-[11px] text-slate-400 mb-1">نوع السلعة</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="newCatBtn-fixed" onclick="setNewItemCategory('fixed')"
+                                class="px-2.5 py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:text-white transition">
+                                🏛️ أصل ثابت
+                            </button>
+                            <button type="button" id="newCatBtn-consumable" onclick="setNewItemCategory('consumable')"
+                                class="px-2.5 py-2 rounded-lg text-xs font-bold border border-amber-500 bg-amber-500/15 text-amber-300 transition">
+                                ⚡ أصل مستهلك
+                            </button>
                         </div>
-                        <div>
-                            <label for="customSafetyReserve" class="block text-[11px] text-slate-400 mb-1">احتياطي الأمان (مليون)</label>
-                            <input type="number" dir="ltr" id="customSafetyReserve" value="400" min="0" step="10" oninput="activateCustomTarget()"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-400 font-bold focus:border-cyan-500 focus:outline-none">
-                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <button type="button" onclick="addCustomPurchase()"
+                            class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            إضافة
+                        </button>
                     </div>
                 </div>
             </div>
@@ -651,32 +626,79 @@
     <script>
         lucide.createIcons();
 
-        // ==================== معالم الأصول الستة (قابلة للتعديل والحفظ) ====================
-        const STORAGE_KEY_PRICES = 'sayara_custom_asset_prices_v1';
+        // ==================== الأصول والمشتريات (ثابت / مستهلك + حفظ محلي) ====================
+        const STORAGE_KEY_ASSETS = 'sayara_custom_assets_v2';
+        const CUSTOM_COLORS = ['#06b6d4', '#ec4899', '#14b8a6', '#eab308', '#6366f1', '#84cc16'];
+
+        const SAFETY_PROFILES = {
+            conservative: {
+                label: 'متحفظ',
+                fixedPct: 0.50,
+                consumableMult: 5,
+                expenseMonths: 12,
+                hint: '(الثابت: 50% + 12 شهراً معيشة | المستهلك: 5× السعر)'
+            },
+            balanced: {
+                label: 'متوازن',
+                fixedPct: 0.40,
+                consumableMult: 4,
+                expenseMonths: 6,
+                hint: '(الثابت: 40% + 6 أشهر معيشة | المستهلك: 4× السعر)'
+            },
+            aggressive: {
+                label: 'جريء',
+                fixedPct: 0.25,
+                consumableMult: 2,
+                expenseMonths: 3,
+                hint: '(الثابت: 25% + 3 أشهر معيشة | المستهلك: 2× السعر)'
+            }
+        };
+
         const DEFAULT_MILESTONES = [
-            { id: 'house_normal', name: 'منزل عادي', emoji: '🏠', assetPriceM: 650,  safetyM: 300,  totalTargetM: 950,  color: '#10b981' },
-            { id: 'house_good',   name: 'منزل جيد', emoji: '🏡', assetPriceM: 1200, safetyM: 500,  totalTargetM: 1700, color: '#3b82f6' },
-            { id: 'house_luxury', name: 'منزل فاخر', emoji: '🏰', assetPriceM: 5000, safetyM: 2000, totalTargetM: 7000, color: '#a855f7' },
-            { id: 'car_normal',   name: 'سيارة عادية', emoji: '🚗', assetPriceM: 200,  safetyM: 800,  totalTargetM: 1000, color: '#f59e0b' },
-            { id: 'car_good',     name: 'سيارة جيدة', emoji: '🚙', assetPriceM: 300,  safetyM: 1200, totalTargetM: 1500, color: '#f97316' },
-            { id: 'car_luxury',   name: 'سيارة فارهة', emoji: '🏎️', assetPriceM: 600,  safetyM: 2400, totalTargetM: 3000, color: '#f43f5e' }
+            { id: 'house_normal', name: 'منزل عادي', emoji: '🏠', category: 'fixed',      assetPriceM: 650,  safetyM: 300,  totalTargetM: 950,  color: '#10b981', custom: false },
+            { id: 'house_good',   name: 'منزل جيد', emoji: '🏡', category: 'fixed',      assetPriceM: 1200, safetyM: 500,  totalTargetM: 1700, color: '#3b82f6', custom: false },
+            { id: 'house_luxury', name: 'منزل فاخر', emoji: '🏰', category: 'fixed',      assetPriceM: 5000, safetyM: 2000, totalTargetM: 7000, color: '#a855f7', custom: false },
+            { id: 'car_normal',   name: 'سيارة عادية', emoji: '🚗', category: 'consumable', assetPriceM: 200,  safetyM: 800,  totalTargetM: 1000, color: '#f59e0b', custom: false },
+            { id: 'car_good',     name: 'سيارة جيدة', emoji: '🚙', category: 'consumable', assetPriceM: 300,  safetyM: 1200, totalTargetM: 1500, color: '#f97316', custom: false },
+            { id: 'car_luxury',   name: 'سيارة فارهة', emoji: '🏎️', category: 'consumable', assetPriceM: 600,  safetyM: 2400, totalTargetM: 3000, color: '#f43f5e', custom: false }
         ];
 
         function loadMilestones() {
             const base = DEFAULT_MILESTONES.map(m => ({ ...m }));
             try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_PRICES) || 'null');
-                if (saved && typeof saved === 'object') {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_ASSETS) || 'null');
+                if (Array.isArray(saved) && saved.length) {
+                    const savedMap = new Map(saved.map(x => [x.id, x]));
                     base.forEach(m => {
-                        if (saved[m.id]) {
-                            const p = Math.max(0, Number(saved[m.id].assetPriceM));
-                            const s = Math.max(0, Number(saved[m.id].safetyM));
-                            if (isFinite(p) && isFinite(s)) {
+                        const s = savedMap.get(m.id);
+                        if (s) {
+                            const p = Math.max(0, Number(s.assetPriceM));
+                            const sf = Math.max(0, Number(s.safetyM));
+                            if (isFinite(p) && isFinite(sf)) {
                                 m.assetPriceM = p;
-                                m.safetyM = s;
-                                m.totalTargetM = p + s;
+                                m.safetyM = sf;
+                                m.totalTargetM = p + sf;
+                            }
+                            if (s.category === 'fixed' || s.category === 'consumable') {
+                                m.category = s.category;
                             }
                         }
+                    });
+                    // استعادة المشتريات المخصصة المضافة سابقاً
+                    saved.filter(x => x.custom).forEach(c => {
+                        const p = Math.max(0, Number(c.assetPriceM)) || 0;
+                        const sf = Math.max(0, Number(c.safetyM)) || 0;
+                        base.push({
+                            id: c.id,
+                            name: String(c.name || 'مشترى مخصص'),
+                            emoji: c.category === 'fixed' ? '🏛️' : '🛍️',
+                            category: c.category === 'fixed' ? 'fixed' : 'consumable',
+                            assetPriceM: p,
+                            safetyM: sf,
+                            totalTargetM: p + sf,
+                            color: c.color || CUSTOM_COLORS[0],
+                            custom: true
+                        });
                     });
                 }
             } catch (_) {}
@@ -685,11 +707,7 @@
 
         function saveMilestones() {
             try {
-                const payload = {};
-                MILESTONES.forEach(m => {
-                    payload[m.id] = { assetPriceM: m.assetPriceM, safetyM: m.safetyM };
-                });
-                localStorage.setItem(STORAGE_KEY_PRICES, JSON.stringify(payload));
+                localStorage.setItem(STORAGE_KEY_ASSETS, JSON.stringify(MILESTONES));
             } catch (_) {}
         }
 
@@ -713,6 +731,9 @@
             displayCurrency: 'DZD',
             sequentialMode: true,
             tradeInOnUpgrade: false,
+            autoSafety: true,
+            safetyProfile: 'balanced',
+            newItemCategory: 'consumable',
             purchaseQueue: [...DEFAULT_QUEUE],
             showMilestones: true,
             tableVisible: true
@@ -780,6 +801,189 @@
             });
         }
 
+        // ==================== حساب هامش الأمان التلقائي ====================
+        function calcAutoSafetyM(priceM, category) {
+            const profile = SAFETY_PROFILES[state.safetyProfile] || SAFETY_PROFILES.balanced;
+            const monthlyExpenseM = state.monthlyExpense * (state.exchangeRate / 100);
+            const emergencyM = monthlyExpenseM * profile.expenseMonths;
+
+            if (category === 'fixed') {
+                return Math.round(priceM * profile.fixedPct + emergencyM);
+            }
+            return Math.round(Math.max(priceM * profile.consumableMult, emergencyM));
+        }
+
+        function applyAutoSafetyToAll() {
+            if (!state.autoSafety) return;
+            MILESTONES.forEach(ms => {
+                ms.safetyM = calcAutoSafetyM(ms.assetPriceM, ms.category);
+                ms.totalTargetM = ms.assetPriceM + ms.safetyM;
+            });
+            const active = MILESTONES.find(m => m.id === state.presetId);
+            if (active) {
+                state.assetPriceM = active.assetPriceM;
+                state.totalTargetM = active.totalTargetM;
+            }
+        }
+
+        function toggleAutoSafety(enabled) {
+            state.autoSafety = enabled;
+            document.getElementById('safetyProfileGroup').classList.toggle('opacity-40', !enabled);
+            document.getElementById('safetyProfileGroup').classList.toggle('pointer-events-none', !enabled);
+            if (enabled) {
+                applyAutoSafetyToAll();
+            }
+            renderPriceEditor();
+            renderPresetCards();
+            updateNewItemPreview();
+            updateSimulation();
+        }
+
+        function setSafetyProfile(profileKey) {
+            if (!SAFETY_PROFILES[profileKey]) return;
+            state.safetyProfile = profileKey;
+            ['conservative', 'balanced', 'aggressive'].forEach(key => {
+                const btn = document.getElementById(`safetyBtn-${key}`);
+                if (!btn) return;
+                btn.className = key === profileKey
+                    ? 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-500 text-slate-950 transition'
+                    : 'px-2.5 py-1 text-[11px] font-bold rounded-lg text-slate-400 hover:text-white transition';
+            });
+            document.getElementById('autoSafetyHint').textContent = SAFETY_PROFILES[profileKey].hint;
+            applyAutoSafetyToAll();
+            renderPriceEditor();
+            renderPresetCards();
+            updateNewItemPreview();
+            updateSimulation();
+        }
+
+        // ==================== عرض البطاقات وإضافة مشتريات جديدة ====================
+        function renderPresetCards() {
+            const container = document.getElementById('presetsContainer');
+            container.innerHTML = '';
+
+            MILESTONES.forEach(ms => {
+                const isActive = state.presetId === ms.id;
+                const catBadge = ms.category === 'fixed'
+                    ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30">أصل ثابت</span>'
+                    : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">أصل مستهلك</span>';
+
+                const card = document.createElement('div');
+                card.id = `btn-${ms.id}`;
+                card.onclick = () => selectPreset(ms.id);
+                card.className = isActive
+                    ? 'preset-btn cursor-pointer text-right p-3.5 rounded-xl border transition-all duration-200 flex flex-col justify-between bg-emerald-500/10 border-emerald-500 ring-1 ring-emerald-500/40 relative'
+                    : 'preset-btn cursor-pointer text-right p-3.5 rounded-xl border border-slate-800 bg-slate-850/70 hover:bg-slate-800 hover:border-slate-700 transition-all duration-200 flex flex-col justify-between relative';
+
+                const deleteBtn = ms.custom
+                    ? `<button type="button" onclick="event.stopPropagation(); deleteCustomPurchase('${ms.id}')" title="حذف هذا المشترى"
+                           class="text-rose-400 hover:text-rose-300 text-xs font-extrabold px-1.5 py-0.5 rounded hover:bg-rose-500/15 transition">×</button>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1 w-full mb-1.5">
+                        <span class="font-bold text-sm text-white flex items-center gap-1.5 truncate">
+                            <span>${ms.emoji}</span>
+                            <span class="truncate">${ms.name}</span>
+                        </span>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${catBadge}
+                            ${deleteBtn}
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-300 flex items-center justify-between gap-1">
+                        <span>السعر: <strong class="text-white">${formatDzdMillions(ms.assetPriceM)}</strong></span>
+                        <span class="text-[11px] text-slate-400">أمان: ${formatDzdMillions(ms.safetyM)}</span>
+                    </div>
+                    <div class="text-xs font-bold mt-1.5" style="color: ${ms.color}">
+                        المطلوب في يدك: ${formatDzdMillions(ms.totalTargetM)}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function setNewItemCategory(cat) {
+            state.newItemCategory = cat;
+            const fixedBtn = document.getElementById('newCatBtn-fixed');
+            const consBtn = document.getElementById('newCatBtn-consumable');
+
+            fixedBtn.className = cat === 'fixed'
+                ? 'px-2.5 py-2 rounded-lg text-xs font-bold border border-blue-500 bg-blue-500/15 text-blue-300 transition'
+                : 'px-2.5 py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:text-white transition';
+
+            consBtn.className = cat === 'consumable'
+                ? 'px-2.5 py-2 rounded-lg text-xs font-bold border border-amber-500 bg-amber-500/15 text-amber-300 transition'
+                : 'px-2.5 py-2 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:text-white transition';
+
+            updateNewItemPreview();
+        }
+
+        function updateNewItemPreview() {
+            const priceVal = Math.max(0, parseFloat(document.getElementById('newItemPrice').value) || 0);
+            const safetyM = calcAutoSafetyM(priceVal, state.newItemCategory);
+            const totalM = priceVal + safetyM;
+            const badge = document.getElementById('newItemPreviewBadge');
+            if (badge) {
+                badge.textContent = `الأمان التلقائي: ${formatDzdMillions(safetyM)} ← المطلوب: ${formatDzdMillions(totalM)}`;
+            }
+        }
+
+        function addCustomPurchase() {
+            const nameInput = document.getElementById('newItemName');
+            const priceInput = document.getElementById('newItemPrice');
+            const name = (nameInput.value || '').trim();
+            const priceM = Math.max(1, parseFloat(priceInput.value) || 0);
+
+            if (!name) {
+                nameInput.focus();
+                nameInput.classList.add('border-rose-500');
+                setTimeout(() => nameInput.classList.remove('border-rose-500'), 1200);
+                return;
+            }
+
+            const customCount = MILESTONES.filter(m => m.custom).length;
+            const color = CUSTOM_COLORS[customCount % CUSTOM_COLORS.length];
+            const safetyM = calcAutoSafetyM(priceM, state.newItemCategory);
+            const newItem = {
+                id: `custom_${Date.now()}`,
+                name,
+                emoji: state.newItemCategory === 'fixed' ? '🏛️' : '🛍️',
+                category: state.newItemCategory,
+                assetPriceM: priceM,
+                safetyM,
+                totalTargetM: priceM + safetyM,
+                color,
+                custom: true
+            };
+
+            MILESTONES.push(newItem);
+            if (!state.purchaseQueue.includes(newItem.id)) {
+                state.purchaseQueue.push(newItem.id);
+            }
+
+            saveMilestones();
+            nameInput.value = '';
+            renderPresetCards();
+            renderPriceEditor();
+            renderSequentialQueueUI();
+            selectPreset(newItem.id);
+        }
+
+        function deleteCustomPurchase(id) {
+            MILESTONES = MILESTONES.filter(m => m.id !== id);
+            state.purchaseQueue = state.purchaseQueue.filter(qId => qId !== id);
+            saveMilestones();
+
+            if (state.presetId === id) {
+                state.presetId = MILESTONES[0].id;
+            }
+            renderPresetCards();
+            renderPriceEditor();
+            renderSequentialQueueUI();
+            selectPreset(state.presetId);
+        }
+
         function selectPreset(id) {
             const ms = MILESTONES.find(m => m.id === id);
             if (!ms) return;
@@ -789,21 +993,7 @@
             state.totalTargetM = ms.totalTargetM;
             state.targetName = ms.name;
 
-            document.querySelectorAll('.preset-btn').forEach(btn => {
-                btn.classList.remove('bg-emerald-500/10', 'border-emerald-500', 'ring-1', 'ring-emerald-500/40');
-                btn.classList.add('border-slate-800', 'bg-slate-850/70');
-            });
-
-            const customBox = document.getElementById('btn-custom');
-            customBox.classList.remove('bg-cyan-500/10', 'border-cyan-500', 'ring-1', 'ring-cyan-500/40');
-            customBox.classList.add('border-slate-800', 'bg-slate-850/70');
-
-            const activeBtn = document.getElementById(`btn-${id}`);
-            if (activeBtn) {
-                activeBtn.classList.remove('border-slate-800', 'bg-slate-850/70');
-                activeBtn.classList.add('bg-emerald-500/10', 'border-emerald-500', 'ring-1', 'ring-emerald-500/40');
-            }
-
+            renderPresetCards();
             updateSimulation();
         }
 
@@ -824,15 +1014,22 @@
             MILESTONES.forEach(ms => {
                 const card = document.createElement('div');
                 card.className = 'p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2';
+                const safetyDisabled = state.autoSafety ? 'disabled title="أوقف الحساب التلقائي لتعديل هامش الأمان يدوياً"' : '';
+                const safetyInputClass = state.autoSafety
+                    ? 'w-full bg-slate-950/50 border border-slate-800 rounded-lg px-2 py-1 text-xs font-bold text-slate-400 cursor-not-allowed'
+                    : 'w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:border-emerald-500 focus:outline-none';
+
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${ms.color}"></span>
-                            ${ms.emoji} ${ms.name}
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5 truncate">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${ms.color}"></span>
+                            <span class="truncate">${ms.emoji} ${ms.name}</span>
                         </span>
-                        <span id="editor-total-${ms.id}" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200">
-                            المطلوب: ${formatDzdMillions(ms.totalTargetM)}
-                        </span>
+                        <select onchange="updateAssetCategory('${ms.id}', this.value)"
+                            class="bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-slate-200 focus:border-emerald-500 focus:outline-none">
+                            <option value="fixed" ${ms.category === 'fixed' ? 'selected' : ''}>أصل ثابت</option>
+                            <option value="consumable" ${ms.category === 'consumable' ? 'selected' : ''}>أصل مستهلك</option>
+                        </select>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
@@ -842,28 +1039,43 @@
                                 class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white focus:border-emerald-500 focus:outline-none">
                         </div>
                         <div>
-                            <label for="edit-safety-${ms.id}" class="block text-[10px] text-slate-400 mb-1">هامش الأمان (مليون)</label>
-                            <input type="number" dir="ltr" id="edit-safety-${ms.id}" value="${ms.safetyM}" min="0" step="10"
+                            <label for="edit-safety-${ms.id}" class="block text-[10px] text-slate-400 mb-1">الأمان ${state.autoSafety ? '(تلقائي)' : '(يدوي)'}</label>
+                            <input type="number" dir="ltr" id="edit-safety-${ms.id}" value="${ms.safetyM}" min="0" step="10" ${safetyDisabled}
                                 oninput="updateAssetPrice('${ms.id}')"
-                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-400 focus:border-emerald-500 focus:outline-none">
+                                class="${safetyInputClass}">
                         </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/80">
+                        <span id="editor-total-${ms.id}" class="font-bold text-slate-300">المطلوب: ${formatDzdMillions(ms.totalTargetM)}</span>
+                        ${ms.custom ? `<button type="button" onclick="deleteCustomPurchase('${ms.id}')" class="text-rose-400 hover:text-rose-300 font-bold">حذف</button>` : ''}
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        function updatePresetCardsDisplay() {
-            MILESTONES.forEach(ms => {
-                const priceEl = document.getElementById(`card-price-${ms.id}`);
-                const safetyEl = document.getElementById(`card-safety-${ms.id}`);
-                const totalEl = document.getElementById(`card-total-${ms.id}`);
-                const editorTotalEl = document.getElementById(`editor-total-${ms.id}`);
-                if (priceEl) priceEl.textContent = formatDzdMillions(ms.assetPriceM);
-                if (safetyEl) safetyEl.textContent = `أمان: ${formatDzdMillions(ms.safetyM)}`;
-                if (totalEl) totalEl.textContent = formatDzdMillions(ms.totalTargetM);
-                if (editorTotalEl) editorTotalEl.textContent = `المطلوب: ${formatDzdMillions(ms.totalTargetM)}`;
-            });
+        function updateAssetCategory(id, newCat) {
+            const ms = MILESTONES.find(m => m.id === id);
+            if (!ms) return;
+            ms.category = newCat === 'fixed' ? 'fixed' : 'consumable';
+            if (ms.custom) {
+                ms.emoji = ms.category === 'fixed' ? '🏛️' : '🛍️';
+            }
+            if (state.autoSafety) {
+                ms.safetyM = calcAutoSafetyM(ms.assetPriceM, ms.category);
+                ms.totalTargetM = ms.assetPriceM + ms.safetyM;
+                const safetyInput = document.getElementById(`edit-safety-${id}`);
+                if (safetyInput) safetyInput.value = ms.safetyM;
+            }
+            saveMilestones();
+            if (state.presetId === id) {
+                state.totalTargetM = ms.totalTargetM;
+            }
+            renderPresetCards();
+            renderSequentialQueueUI();
+            const edTot = document.getElementById(`editor-total-${id}`);
+            if (edTot) edTot.textContent = `المطلوب: ${formatDzdMillions(ms.totalTargetM)}`;
+            updateSimulation();
         }
 
         function updateAssetPrice(id) {
@@ -871,14 +1083,24 @@
             if (!ms) return;
 
             const priceVal = Math.max(0, parseFloat(document.getElementById(`edit-price-${id}`).value) || 0);
-            const safetyVal = Math.max(0, parseFloat(document.getElementById(`edit-safety-${id}`).value) || 0);
+            const safetyVal = state.autoSafety
+                ? calcAutoSafetyM(priceVal, ms.category)
+                : Math.max(0, parseFloat(document.getElementById(`edit-safety-${id}`).value) || 0);
 
             ms.assetPriceM = priceVal;
             ms.safetyM = safetyVal;
             ms.totalTargetM = priceVal + safetyVal;
 
+            if (state.autoSafety) {
+                const safetyInput = document.getElementById(`edit-safety-${id}`);
+                if (safetyInput) safetyInput.value = safetyVal;
+            }
+
+            const edTot = document.getElementById(`editor-total-${id}`);
+            if (edTot) edTot.textContent = `المطلوب: ${formatDzdMillions(ms.totalTargetM)}`;
+
             saveMilestones();
-            updatePresetCardsDisplay();
+            renderPresetCards();
             renderSequentialQueueUI();
 
             if (state.presetId === id) {
@@ -891,39 +1113,14 @@
 
         function resetPricesOnly() {
             MILESTONES = DEFAULT_MILESTONES.map(m => ({ ...m }));
-            try { localStorage.removeItem(STORAGE_KEY_PRICES); } catch (_) {}
+            state.purchaseQueue = state.purchaseQueue.filter(id => MILESTONES.some(m => m.id === id));
+            if (!state.purchaseQueue.length) state.purchaseQueue = [...DEFAULT_QUEUE];
+            try { localStorage.removeItem(STORAGE_KEY_ASSETS); } catch (_) {}
+            if (state.autoSafety) applyAutoSafetyToAll();
             renderPriceEditor();
-            updatePresetCardsDisplay();
+            renderPresetCards();
             renderSequentialQueueUI();
-            if (state.presetId !== 'custom') {
-                selectPreset(state.presetId);
-            } else {
-                updateSimulation();
-            }
-        }
-
-        function activateCustomTarget() {
-            const assetVal = Math.max(0, parseFloat(document.getElementById('customAssetPrice').value) || 0);
-            const safetyVal = Math.max(0, parseFloat(document.getElementById('customSafetyReserve').value) || 0);
-            const totalVal = assetVal + safetyVal;
-
-            document.getElementById('customTotalBadge').textContent = `الإجمالي: ${formatDzdMillions(totalVal)}`;
-
-            state.presetId = 'custom';
-            state.assetPriceM = assetVal;
-            state.totalTargetM = totalVal;
-            state.targetName = 'هدف مخصص';
-
-            document.querySelectorAll('.preset-btn').forEach(btn => {
-                btn.classList.remove('bg-emerald-500/10', 'border-emerald-500', 'ring-1', 'ring-emerald-500/40');
-                btn.classList.add('border-slate-800', 'bg-slate-850/70');
-            });
-
-            const customBox = document.getElementById('btn-custom');
-            customBox.classList.remove('border-slate-800', 'bg-slate-850/70');
-            customBox.classList.add('bg-cyan-500/10', 'border-cyan-500', 'ring-1', 'ring-cyan-500/40');
-
-            updateSimulation();
+            selectPreset(MILESTONES.some(m => m.id === state.presetId) ? state.presetId : 'house_normal');
         }
 
         function setDisplayCurrency(currency) {
@@ -1057,30 +1254,62 @@
             const netSavingsM = (netShareUsd - state.monthlyExpense) * usdToMillionDzd;
 
             const currentEval = evaluateQueueFast(state.purchaseQueue, netSavingsM);
-            const perms = getPermutations(state.purchaseQueue);
 
-            let best = { queue: state.purchaseQueue, ...currentEval };
-            let worst = { queue: state.purchaseQueue, ...currentEval };
+            let best = { queue: state.purchaseQueue.slice(), ...currentEval };
+            let worst = { queue: state.purchaseQueue.slice(), ...currentEval };
+            let testedCount = 0;
 
-            for (const p of perms) {
-                const ev = evaluateQueueFast(p, netSavingsM);
+            const isBetterEval = (ev, ref) =>
+                ev.finishMonth < ref.finishMonth ||
+                (ev.finishMonth === ref.finishMonth && ev.totalSpentM < ref.totalSpentM) ||
+                (ev.finishMonth === ref.finishMonth && ev.totalSpentM === ref.totalSpentM && ev.sumMonths < ref.sumMonths);
 
-                // الأفضل: أقل شهر لإنهاء كل المشتريات، ثم أقل إنفاق، ثم أقل مجموع أشهر (الحصول على المشتريات الأولى أبكر)
-                const isBetter =
-                    ev.finishMonth < best.finishMonth ||
-                    (ev.finishMonth === best.finishMonth && ev.totalSpentM < best.totalSpentM) ||
-                    (ev.finishMonth === best.finishMonth && ev.totalSpentM === best.totalSpentM && ev.sumMonths < best.sumMonths);
+            const isWorseEval = (ev, ref) =>
+                ev.finishMonth > ref.finishMonth ||
+                (ev.finishMonth === ref.finishMonth && ev.sumMonths > ref.sumMonths);
 
-                if (isBetter) {
-                    best = { queue: p, ...ev };
+            if (state.purchaseQueue.length <= 8) {
+                const perms = getPermutations(state.purchaseQueue);
+                testedCount = perms.length;
+                for (const p of perms) {
+                    const ev = evaluateQueueFast(p, netSavingsM);
+                    if (isBetterEval(ev, best)) best = { queue: p, ...ev };
+                    if (isWorseEval(ev, worst)) worst = { queue: p, ...ev };
                 }
+            } else {
+                // بحث ذكي سريع عند وجود أكثر من 8 عناصر لتفادي تجميد المتصفح
+                const bySafetyDesc = state.purchaseQueue.slice().sort((a, b) => {
+                    const ma = MILESTONES.find(m => m.id === a);
+                    const mb = MILESTONES.find(m => m.id === b);
+                    return (mb ? mb.safetyM : 0) - (ma ? ma.safetyM : 0);
+                });
+                const candidates = [state.purchaseQueue.slice(), bySafetyDesc, bySafetyDesc.slice().reverse()];
+                for (const cand of candidates) {
+                    let cur = cand.slice();
+                    let curEv = evaluateQueueFast(cur, netSavingsM);
+                    testedCount++;
+                    if (isBetterEval(curEv, best)) best = { queue: cur.slice(), ...curEv };
+                    if (isWorseEval(curEv, worst)) worst = { queue: cur.slice(), ...curEv };
 
-                const isWorse =
-                    ev.finishMonth > worst.finishMonth ||
-                    (ev.finishMonth === worst.finishMonth && ev.sumMonths > worst.sumMonths);
-
-                if (isWorse) {
-                    worst = { queue: p, ...ev };
+                    let improved = true;
+                    while (improved) {
+                        improved = false;
+                        for (let i = 0; i < cur.length; i++) {
+                            for (let j = i + 1; j < cur.length; j++) {
+                                const swapped = cur.slice();
+                                [swapped[i], swapped[j]] = [swapped[j], swapped[i]];
+                                const ev = evaluateQueueFast(swapped, netSavingsM);
+                                testedCount++;
+                                if (isBetterEval(ev, curEv)) {
+                                    cur = swapped;
+                                    curEv = ev;
+                                    improved = true;
+                                    if (isBetterEval(curEv, best)) best = { queue: cur.slice(), ...curEv };
+                                }
+                                if (isWorseEval(ev, worst)) worst = { queue: swapped, ...ev };
+                            }
+                        }
+                    }
                 }
             }
 
@@ -1111,8 +1340,8 @@
             }
 
             const worstNote = savedVsWorst > 0
-                ? `<span class="block text-[11px] text-slate-300 mt-1">تم اختبار <strong>${perms.length.toLocaleString('en-US')}</strong> ترتيباً محتملاً — أسوأ ترتيب كان سيستغرق <strong>${worst.finishMonth} شهراً</strong> (فارق ${savedVsWorst} شهراً).</span>`
-                : `<span class="block text-[11px] text-slate-300 mt-1">تم اختبار <strong>${perms.length.toLocaleString('en-US')}</strong> ترتيباً محتملاً للوصول لأفضل تسلسل زمني.</span>`;
+                ? `<span class="block text-[11px] text-slate-300 mt-1">تم اختبار <strong>${testedCount.toLocaleString('en-US')}</strong> ترتيباً محتملاً — أسوأ ترتيب كان سيستغرق <strong>${worst.finishMonth} شهراً</strong> (فارق ${savedVsWorst} شهراً).</span>`
+                : `<span class="block text-[11px] text-slate-300 mt-1">تم اختبار <strong>${testedCount.toLocaleString('en-US')}</strong> ترتيباً محتملاً للوصول لأفضل تسلسل زمني.</span>`;
 
             textEl.innerHTML = headline + worstNote;
         }
@@ -1170,7 +1399,7 @@
                     addBarEl.appendChild(btn);
                 });
             } else {
-                addBarEl.innerHTML = '<span class="text-[11px] text-emerald-400/80">جميع الأصول الستة مضافة في خطة الشراء.</span>';
+                addBarEl.innerHTML = '<span class="text-[11px] text-emerald-400/80">جميع الأصول مضافة في خطة الشراء.</span>';
             }
         }
 
@@ -1196,15 +1425,16 @@
 
         function resetDefaults() {
             MILESTONES = DEFAULT_MILESTONES.map(m => ({ ...m }));
-            try { localStorage.removeItem(STORAGE_KEY_PRICES); } catch (_) {}
+            try { localStorage.removeItem(STORAGE_KEY_ASSETS); } catch (_) {}
             state.purchaseQueue = [...DEFAULT_QUEUE];
             state.tradeInOnUpgrade = false;
+            state.autoSafety = true;
+            state.safetyProfile = 'balanced';
             document.getElementById('tradeInCheckbox').checked = false;
-            renderPriceEditor();
-            updatePresetCardsDisplay();
-            renderSequentialQueueUI();
-            renderSequentialQueueUI();
-            setAccountPreset(100000);
+            document.getElementById('autoSafetyCheckbox').checked = true;
+            document.getElementById('accountSize').value = 100000;
+            document.getElementById('accountSizeInput').value = 100000;
+            highlightAccountPreset(100000);
             document.getElementById('profitSplit').value = 26.4;
             document.getElementById('profitSplitInput').value = 26.4;
             document.getElementById('monthlyReturn').value = 5;
@@ -1217,6 +1447,10 @@
             document.getElementById('initialSavingsInput').value = 0;
             document.getElementById('horizonMonths').value = 60;
             document.getElementById('horizonMonthsInput').value = 60;
+            state.monthlyExpense = 600;
+            state.exchangeRate = 2.4;
+            setSafetyProfile('balanced');
+            renderSequentialQueueUI();
             selectPreset('house_normal');
         }
 
@@ -1229,6 +1463,19 @@
             state.exchangeRate = Math.max(0.5, parseFloat(document.getElementById('exchangeRateInput').value) || 2.4);
             state.initialSavingsM = Math.max(0, parseFloat(document.getElementById('initialSavingsInput').value) || 0);
             state.horizonMonths = Math.max(3, Math.min(240, parseInt(document.getElementById('horizonMonthsInput').value) || 60));
+
+            if (state.autoSafety) {
+                applyAutoSafetyToAll();
+                renderPresetCards();
+                updateNewItemPreview();
+                // تحديث حقول الأمان في لوحة التعديل إن كانت مفتوحة
+                MILESTONES.forEach(ms => {
+                    const sIn = document.getElementById(`edit-safety-${ms.id}`);
+                    const edTot = document.getElementById(`editor-total-${ms.id}`);
+                    if (sIn) sIn.value = ms.safetyM;
+                    if (edTot) edTot.textContent = `المطلوب: ${formatDzdMillions(ms.totalTargetM)}`;
+                });
+            }
 
             const usdToMillionDzd = state.exchangeRate / 100;
 
@@ -1876,10 +2123,11 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            applyAutoSafetyToAll();
+            renderPresetCards();
             renderPriceEditor();
-            updatePresetCardsDisplay();
             renderSequentialQueueUI();
-            renderSequentialQueueUI();
+            updateNewItemPreview();
             selectPreset('house_normal');
         });
     </script>
