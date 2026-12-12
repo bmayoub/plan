@@ -543,11 +543,25 @@
                                 <i data-lucide="list-ordered" class="w-4 h-4"></i>
                                 ترتيب خطة الشراء (يُطرح سعر كل أصل من الرصيد عند شرائه مع بقاء هامش الأمان):
                             </span>
-                            <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-300 cursor-pointer select-none">
-                                <input type="checkbox" id="tradeInCheckbox" onchange="toggleTradeIn(this.checked)"
-                                    class="rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500">
-                                <span>بيع السيارة/المنزل القديم عند الترقية (خصم الفارق فقط)</span>
-                            </label>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" onclick="optimizePurchaseOrder()"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold rounded-lg bg-gradient-to-l from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 shadow-md shadow-emerald-500/20 transition">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    استخراج أسرع ترتيب تلقائياً
+                                </button>
+                                <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-300 cursor-pointer select-none">
+                                    <input type="checkbox" id="tradeInCheckbox" onchange="toggleTradeIn(this.checked)"
+                                        class="rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500">
+                                    <span>بيع القديم عند الترقية</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- نتيجة البحث عن أسرع ترتيب -->
+                        <div id="optimizerResultBanner" class="hidden p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/35 text-xs text-emerald-200 flex items-start justify-between gap-2">
+                            <div id="optimizerResultText" class="leading-relaxed"></div>
+                            <button type="button" onclick="document.getElementById('optimizerResultBanner').classList.add('hidden')"
+                                class="text-slate-400 hover:text-white text-sm font-bold px-1 shrink-0" title="إغلاق">×</button>
                         </div>
 
                         <!-- سلسلة الأصول المختارة بالترتيب -->
@@ -968,6 +982,139 @@
             state.purchaseQueue[newIdx] = tmp;
             renderSequentialQueueUI();
             updateSimulation();
+        }
+
+        // ==================== محرك إيجاد أسرع ترتيب للمشتريات ====================
+        function evaluateQueueFast(queue, netSavingsM) {
+            let balanceM = state.initialSavingsM;
+            let currentMonth = 0;
+            let ownedCarPriceM = 0;
+            let ownedHousePriceM = 0;
+            let totalSpentM = 0;
+            let sumMonths = 0;
+
+            for (const id of queue) {
+                const item = MILESTONES.find(x => x.id === id);
+                if (!item) continue;
+
+                const isCar = item.id.startsWith('car_');
+                const isHouse = item.id.startsWith('house_');
+                let creditM = 0;
+                if (state.tradeInOnUpgrade) {
+                    if (isCar && ownedCarPriceM > 0) creditM = Math.min(item.assetPriceM, ownedCarPriceM);
+                    if (isHouse && ownedHousePriceM > 0) creditM = Math.min(item.assetPriceM, ownedHousePriceM);
+                }
+
+                const netPriceM = Math.max(0, item.assetPriceM - creditM);
+                const requiredCashM = netPriceM + item.safetyM;
+
+                if (balanceM < requiredCashM) {
+                    if (netSavingsM <= 0) {
+                        return { finishMonth: Infinity, sumMonths: Infinity, totalSpentM: Infinity };
+                    }
+                    const waitMonths = Math.ceil((requiredCashM - balanceM) / netSavingsM);
+                    currentMonth += waitMonths;
+                    balanceM += waitMonths * netSavingsM;
+                }
+
+                balanceM -= netPriceM;
+                totalSpentM += netPriceM;
+                sumMonths += currentMonth;
+                if (isCar) ownedCarPriceM = item.assetPriceM;
+                if (isHouse) ownedHousePriceM = item.assetPriceM;
+            }
+
+            return { finishMonth: currentMonth, sumMonths, totalSpentM };
+        }
+
+        function getPermutations(arr) {
+            if (arr.length <= 1) return [arr.slice()];
+            const result = [];
+            for (let i = 0; i < arr.length; i++) {
+                const current = arr[i];
+                const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+                const restPerms = getPermutations(rest);
+                for (const p of restPerms) {
+                    result.push([current, ...p]);
+                }
+            }
+            return result;
+        }
+
+        function optimizePurchaseOrder() {
+            const banner = document.getElementById('optimizerResultBanner');
+            const textEl = document.getElementById('optimizerResultText');
+            banner.classList.remove('hidden');
+
+            if (state.purchaseQueue.length < 2) {
+                textEl.innerHTML = '⚠️ أضف <strong>أصلين على الأقل</strong> في خطة الشراء حتى نتمكن من مقارنة الترتيبات واستخراج الأسرع.';
+                return;
+            }
+
+            const usdToMillionDzd = state.exchangeRate / 100;
+            const grossProfitUsd = state.accountSize * (state.monthlyReturn / 100);
+            const netShareUsd = grossProfitUsd * (state.profitSplit / 100);
+            const netSavingsM = (netShareUsd - state.monthlyExpense) * usdToMillionDzd;
+
+            const currentEval = evaluateQueueFast(state.purchaseQueue, netSavingsM);
+            const perms = getPermutations(state.purchaseQueue);
+
+            let best = { queue: state.purchaseQueue, ...currentEval };
+            let worst = { queue: state.purchaseQueue, ...currentEval };
+
+            for (const p of perms) {
+                const ev = evaluateQueueFast(p, netSavingsM);
+
+                // الأفضل: أقل شهر لإنهاء كل المشتريات، ثم أقل إنفاق، ثم أقل مجموع أشهر (الحصول على المشتريات الأولى أبكر)
+                const isBetter =
+                    ev.finishMonth < best.finishMonth ||
+                    (ev.finishMonth === best.finishMonth && ev.totalSpentM < best.totalSpentM) ||
+                    (ev.finishMonth === best.finishMonth && ev.totalSpentM === best.totalSpentM && ev.sumMonths < best.sumMonths);
+
+                if (isBetter) {
+                    best = { queue: p, ...ev };
+                }
+
+                const isWorse =
+                    ev.finishMonth > worst.finishMonth ||
+                    (ev.finishMonth === worst.finishMonth && ev.sumMonths > worst.sumMonths);
+
+                if (isWorse) {
+                    worst = { queue: p, ...ev };
+                }
+            }
+
+            if (!isFinite(best.finishMonth)) {
+                textEl.innerHTML = '⚠️ <strong>صافي الادخار الشهري سالب أو صفر</strong> — زِد حجم الحساب أو قلّل المصروف الشهري أولاً.';
+                return;
+            }
+
+            const savedVsCurrent = currentEval.finishMonth - best.finishMonth;
+            const savedVsWorst = worst.finishMonth - best.finishMonth;
+            const sameOrder = state.purchaseQueue.every((id, i) => id === best.queue[i]);
+
+            state.purchaseQueue = [...best.queue];
+            renderSequentialQueueUI();
+            updateSimulation();
+
+            const finishTxt = best.finishMonth === 0
+                ? 'فوراً (الشهر 0)'
+                : `<strong>${best.finishMonth} ${best.finishMonth <= 10 ? 'أشهر' : 'شهراً'}</strong> (${formatMonthsToYears(best.finishMonth)})`;
+
+            let headline = '';
+            if (savedVsCurrent > 0) {
+                headline = `✅ <strong>تم تطبيق أسرع ترتيب!</strong> وفّرت <strong>${savedVsCurrent} ${savedVsCurrent <= 10 ? 'أشهر' : 'شهراً'}</strong> مقارنة بترتيبك السابق — تنهي جميع المشتريات خلال ${finishTxt}.`;
+            } else if (!sameOrder) {
+                headline = `✅ <strong>تم تحسين الترتيب!</strong> نفس المدة النهائية (${finishTxt}) لكنك ستحصل على مشترياتك الأولى في وقت أبكر.`;
+            } else {
+                headline = `✨ <strong>ترتيبك الحالي هو بالفعل الأسرع!</strong> تنهي جميع المشتريات خلال ${finishTxt}.`;
+            }
+
+            const worstNote = savedVsWorst > 0
+                ? `<span class="block text-[11px] text-slate-300 mt-1">تم اختبار <strong>${perms.length.toLocaleString('en-US')}</strong> ترتيباً محتملاً — أسوأ ترتيب كان سيستغرق <strong>${worst.finishMonth} شهراً</strong> (فارق ${savedVsWorst} شهراً).</span>`
+                : `<span class="block text-[11px] text-slate-300 mt-1">تم اختبار <strong>${perms.length.toLocaleString('en-US')}</strong> ترتيباً محتملاً للوصول لأفضل تسلسل زمني.</span>`;
+
+            textEl.innerHTML = headline + worstNote;
         }
 
         function renderSequentialQueueUI() {
